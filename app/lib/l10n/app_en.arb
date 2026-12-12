@@ -533,5 +533,30 @@
   },
   "seenLinesHeader": "Lines at the stops you checked",
   "seenLinesEmptyTitle": "No lines here yet.",
-  "seenLinesEmptyBody": "Check a stop: the lines that serve it show up here, with the next arrivals."
+  "seenLinesEmptyBody": "Check a stop: the lines that serve it show up here, with the next arrivals.",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingBack": "Back",
+  "onboardingStart": "Get started",
+  "onboardingPageOf": "Page {current} of {total}",
+  "@onboardingPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTitle1": "Your bus, in real time",
+  "onboardingBody1": "Check the next arrivals at a stop and follow the bus on the map as it gets closer.",
+  "onboardingTitle2": "Find your way",
+  "onboardingBody2": "Search for stops and see which lines serve them, with each line's route on the map.",
+  "onboardingBody2Planner": "Say where you are and where you're going. BusãoGyn shows the possible trips, with transfers and connections.",
+  "onboardingTitle3": "Your city, your routes",
+  "onboardingBody3": "Save your favorite stops and lines to get back to them with one tap.",
+  "onboardingBody3Catalog": "Find stops near you and save favorites to get back to them with one tap. Your location is only used when you ask.",
+  "settingsOnboarding": "Replay introduction",
+  "settingsOnboardingBody": "See the welcome screens again."
 }

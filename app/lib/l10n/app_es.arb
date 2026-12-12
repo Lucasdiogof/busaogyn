@@ -533,5 +533,30 @@
   },
   "seenLinesHeader": "Líneas de las paradas que consultaste",
   "seenLinesEmptyTitle": "Todavía no hay líneas aquí.",
-  "seenLinesEmptyBody": "Consulta una parada: las líneas que pasan por ella aparecen aquí, con las próximas llegadas."
+  "seenLinesEmptyBody": "Consulta una parada: las líneas que pasan por ella aparecen aquí, con las próximas llegadas.",
+  "onboardingSkip": "Omitir",
+  "onboardingNext": "Siguiente",
+  "onboardingBack": "Atrás",
+  "onboardingStart": "Empezar",
+  "onboardingPageOf": "Página {current} de {total}",
+  "@onboardingPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTitle1": "Tu autobús, en tiempo real",
+  "onboardingBody1": "Consulta las próximas llegadas de una parada y sigue el autobús en el mapa mientras se acerca.",
+  "onboardingTitle2": "Descubre cómo llegar",
+  "onboardingBody2": "Busca paradas y mira qué líneas pasan por ellas, con el recorrido de cada una en el mapa.",
+  "onboardingBody2Planner": "Indica dónde estás y adónde vas. BusãoGyn muestra los viajes posibles, con transbordos e integraciones.",
+  "onboardingTitle3": "Tu ciudad, tus caminos",
+  "onboardingBody3": "Guarda tus paradas y líneas favoritas para volver a ellas con un toque.",
+  "onboardingBody3Catalog": "Encuentra paradas cerca de ti y guarda favoritas para volver a ellas con un toque. La ubicación solo se usa cuando tú lo pides.",
+  "settingsOnboarding": "Ver la presentación de nuevo",
+  "settingsOnboardingBody": "Vuelve a ver las pantallas de bienvenida."
 }

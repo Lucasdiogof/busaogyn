@@ -1803,4 +1803,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get seenLinesEmptyBody =>
       'Check a stop: the lines that serve it show up here, with the next arrivals.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String onboardingPageOf(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get onboardingTitle1 => 'Your bus, in real time';
+
+  @override
+  String get onboardingBody1 =>
+      'Check the next arrivals at a stop and follow the bus on the map as it gets closer.';
+
+  @override
+  String get onboardingTitle2 => 'Find your way';
+
+  @override
+  String get onboardingBody2 =>
+      'Search for stops and see which lines serve them, with each line\'s route on the map.';
+
+  @override
+  String get onboardingBody2Planner =>
+      'Say where you are and where you\'re going. BusãoGyn shows the possible trips, with transfers and connections.';
+
+  @override
+  String get onboardingTitle3 => 'Your city, your routes';
+
+  @override
+  String get onboardingBody3 =>
+      'Save your favorite stops and lines to get back to them with one tap.';
+
+  @override
+  String get onboardingBody3Catalog =>
+      'Find stops near you and save favorites to get back to them with one tap. Your location is only used when you ask.';
+
+  @override
+  String get settingsOnboarding => 'Replay introduction';
+
+  @override
+  String get settingsOnboardingBody => 'See the welcome screens again.';
 }

@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'core/l10n/l10n.dart';
 import 'core/location/location_service.dart';
+import 'core/settings/onboarding_cubit.dart';
 import 'core/settings/theme_mode_cubit.dart';
 import 'core/theme/app_theme.dart';
 import 'features/catalog/domain/transit_catalog.dart';
 import 'features/catalog/presentation/catalog_access.dart';
+import 'features/onboarding/presentation/onboarding_page.dart';
 import 'features/saved_stops/data/memory_saved_stops_store.dart';
 import 'features/saved_stops/domain/saved_stops_store.dart';
 import 'features/saved_stops/presentation/cubit/favorite_arrivals_cubit.dart';
@@ -27,6 +29,7 @@ class BusaoGynApp extends StatelessWidget {
     this.clock,
     this.themeStore,
     this.savedStopsStore,
+    this.onboardingStore,
     this.locale,
     this.catalog,
     this.locationService = const DeviceLocationService(),
@@ -50,6 +53,9 @@ class BusaoGynApp extends StatelessWidget {
 
   /// Sem store, o tema começa em "Sistema" e não é persistido.
   final ThemePreferenceStore? themeStore;
+
+  /// Onde a conclusão do onboarding fica. `null` = sem onboarding (testes).
+  final OnboardingStore? onboardingStore;
 
   /// Onde favoritos e recentes ficam. Sem store, ficam
   /// em memória.
@@ -76,6 +82,7 @@ class BusaoGynApp extends StatelessWidget {
             create: (_) =>
                 ThemeModeCubit(themeStore ?? MemoryThemePreferenceStore()),
           ),
+          BlocProvider(create: (_) => OnboardingCubit(onboardingStore)),
           BlocProvider(
             create: (_) => StopArrivalsCubit(
               repository,
@@ -128,10 +135,17 @@ class BusaoGynApp extends StatelessWidget {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: themeMode,
-            home: StopArrivalsPage(
-              mapBuilder: mapBuilder,
-              clock: clock,
-              locationService: locationService,
+            // Só na primeira abertura: o mapa nasce depois do onboarding, uma vez.
+            home: BlocBuilder<OnboardingCubit, bool>(
+              builder: (context, done) => done
+                  ? StopArrivalsPage(
+                      mapBuilder: mapBuilder,
+                      clock: clock,
+                      locationService: locationService,
+                    )
+                  : OnboardingPage(
+                      onFinish: context.read<OnboardingCubit>().complete,
+                    ),
             ),
           ),
         ),

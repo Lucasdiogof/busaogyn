@@ -1519,5 +1519,44 @@
   },
   "seenLinesHeader": "Linhas dos pontos que você consultou",
   "seenLinesEmptyTitle": "Nenhuma linha por aqui ainda.",
-  "seenLinesEmptyBody": "Consulte um ponto: as linhas que passam por ele aparecem aqui, com as próximas chegadas."
+  "seenLinesEmptyBody": "Consulte um ponto: as linhas que passam por ele aparecem aqui, com as próximas chegadas.",
+  "onboardingSkip": "Pular",
+  "@onboardingSkip": {},
+  "onboardingNext": "Próximo",
+  "@onboardingNext": {},
+  "onboardingBack": "Voltar",
+  "@onboardingBack": {},
+  "onboardingStart": "Começar",
+  "@onboardingStart": {},
+  "onboardingPageOf": "Página {current} de {total}",
+  "@onboardingPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTitle1": "Seu ônibus, em tempo real",
+  "@onboardingTitle1": {},
+  "onboardingBody1": "Consulte as próximas chegadas de um ponto e acompanhe o ônibus no mapa enquanto ele se aproxima.",
+  "@onboardingBody1": {},
+  "onboardingTitle2": "Descubra como chegar",
+  "@onboardingTitle2": {},
+  "onboardingBody2": "Busque pontos e veja quais linhas passam por eles, com o trajeto de cada uma no mapa.",
+  "@onboardingBody2": {},
+  "onboardingBody2Planner": "Diga de onde você sai e para onde vai. O BusãoGyn mostra os trajetos possíveis, com baldeações e integrações.",
+  "@onboardingBody2Planner": {},
+  "onboardingTitle3": "Sua cidade, seus caminhos",
+  "@onboardingTitle3": {},
+  "onboardingBody3": "Salve seus pontos e linhas favoritos para voltar a eles com um toque.",
+  "@onboardingBody3": {},
+  "onboardingBody3Catalog": "Encontre pontos perto de você e salve favoritos para voltar a eles com um toque. A localização só é usada quando você pedir.",
+  "@onboardingBody3Catalog": {},
+  "settingsOnboarding": "Rever apresentação",
+  "@settingsOnboarding": {},
+  "settingsOnboardingBody": "Veja de novo as telas de boas-vindas.",
+  "@settingsOnboardingBody": {}
 }

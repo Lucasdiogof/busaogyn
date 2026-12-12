@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/config/api_config.dart';
 import 'core/network/api_client.dart';
+import 'core/settings/onboarding_cubit.dart';
 import 'core/settings/theme_mode_cubit.dart';
 import 'features/catalog/data/catalog_codec.dart';
 import 'features/catalog/domain/transit_catalog.dart';
@@ -36,6 +37,9 @@ Future<void> runBusaoGyn({String? devCatalogJson}) async {
           ? MemoryThemePreferenceStore()
           : SharedPreferencesThemeStore(preferences),
       savedStopsStore: _savedStopsStore(preferences),
+      onboardingStore: preferences == null
+          ? MemoryOnboardingStore()
+          : SharedPreferencesOnboardingStore(preferences),
       catalog: loadDevCatalog(devCatalogJson, releaseMode: kReleaseMode),
     ),
   );

@@ -6,6 +6,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/settings/theme_mode_cubit.dart';
 import '../../../../core/theme/busao_tokens.dart';
 import '../../../catalog/presentation/catalog_access.dart';
+import '../../../onboarding/presentation/onboarding_page.dart';
 
 /// Política de privacidade publicada (pt, en, es).
 const privacyPolicyUrl = 'https://lucksrei.com/projects/busaogyn/privacy/';
@@ -45,6 +46,19 @@ class SettingsPanel extends StatelessWidget {
                 selected: {mode},
                 onSelectionChanged: (selection) =>
                     context.read<ThemeModeCubit>().select(selection.first),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: Space.xs),
+        _Tile(
+          key: const ValueKey('settings-onboarding'),
+          title: l10n.settingsOnboarding,
+          body: l10n.settingsOnboardingBody,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (routeContext) => OnboardingPage(
+                onFinish: () => Navigator.of(routeContext).pop(),
               ),
             ),
           ),
@@ -190,6 +204,7 @@ class _GroupLabel extends StatelessWidget {
 
 class _Tile extends StatelessWidget {
   const _Tile({
+    super.key,
     required this.title,
     required this.body,
     this.below,

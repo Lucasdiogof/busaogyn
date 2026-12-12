@@ -1811,4 +1811,57 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get seenLinesEmptyBody =>
       'Consulta una parada: las líneas que pasan por ella aparecen aquí, con las próximas llegadas.';
+
+  @override
+  String get onboardingSkip => 'Omitir';
+
+  @override
+  String get onboardingNext => 'Siguiente';
+
+  @override
+  String get onboardingBack => 'Atrás';
+
+  @override
+  String get onboardingStart => 'Empezar';
+
+  @override
+  String onboardingPageOf(int current, int total) {
+    return 'Página $current de $total';
+  }
+
+  @override
+  String get onboardingTitle1 => 'Tu autobús, en tiempo real';
+
+  @override
+  String get onboardingBody1 =>
+      'Consulta las próximas llegadas de una parada y sigue el autobús en el mapa mientras se acerca.';
+
+  @override
+  String get onboardingTitle2 => 'Descubre cómo llegar';
+
+  @override
+  String get onboardingBody2 =>
+      'Busca paradas y mira qué líneas pasan por ellas, con el recorrido de cada una en el mapa.';
+
+  @override
+  String get onboardingBody2Planner =>
+      'Indica dónde estás y adónde vas. BusãoGyn muestra los viajes posibles, con transbordos e integraciones.';
+
+  @override
+  String get onboardingTitle3 => 'Tu ciudad, tus caminos';
+
+  @override
+  String get onboardingBody3 =>
+      'Guarda tus paradas y líneas favoritas para volver a ellas con un toque.';
+
+  @override
+  String get onboardingBody3Catalog =>
+      'Encuentra paradas cerca de ti y guarda favoritas para volver a ellas con un toque. La ubicación solo se usa cuando tú lo pides.';
+
+  @override
+  String get settingsOnboarding => 'Ver la presentación de nuevo';
+
+  @override
+  String get settingsOnboardingBody =>
+      'Vuelve a ver las pantallas de bienvenida.';
 }
