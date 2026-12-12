@@ -614,6 +614,10 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
           decoration: InputDecoration(
             labelText: label,
             hintText: l10n.plannerSearchHint,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: Space.sm,
+              vertical: Space.sm,
+            ),
             filled: true,
             fillColor: tokens.card,
             border: OutlineInputBorder(

@@ -1621,8 +1621,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerClear => 'Limpiar';
 
   @override
-  String get plannerHeaderSubtitle =>
-      'De parada a parada · funciona sin internet';
+  String get plannerHeaderSubtitle => 'De parada a parada · funciona offline';
 
   @override
   String get sheetSummaryStops => 'Paradas y llegadas';

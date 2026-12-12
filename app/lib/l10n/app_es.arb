@@ -411,7 +411,7 @@
   "sheetShowPanel": "Mostrar panel",
   "sheetHandleHint": "Toque para expandir o recoger",
   "plannerClear": "Limpiar",
-  "plannerHeaderSubtitle": "De parada a parada · funciona sin internet",
+  "plannerHeaderSubtitle": "De parada a parada · funciona offline",
   "sheetSummaryStops": "Paradas y llegadas",
   "sheetSummaryStop": "Parada {code} · {lines}",
   "sheetSummaryPlan": "Origen y destino",

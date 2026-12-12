@@ -146,3 +146,8 @@ catálogo), nos tamanhos exigidos; nunca usar as capturas Web como iOS.
   depois (guarde cópias antes do build).
 - Catálogo dev: `python3 -I data/cmtc/pipeline/export_catalog.py` →
   `app/dev_catalog/`; web dev: `flutter build web --profile -t dev_catalog/main.dart`.
+
+## Etapa F — fechamento da auditoria visual (12/12/2026)
+- Pacote de QA fora do repo: `C:\Users\lucas\BusaoGyn_QA\` (ZIP, galeria HTML, contact sheet, PNGs, relatório). 278 capturas (188 Android fixture + 90 site público). Detalhes em `BUSAOGYN_2_0_ETAPA_F_AUDITORIA_VISUAL.md` §10.
+- Correção: padding dos campos do planejador; subtítulo ES encurtado. Pendência: alternativas abaixo da dobra no painel intermediário do celular (exige repensar a semântica do cartão).
+- Sem iOS/simulador; ES/EN parcial. Sem merge nem deploy.

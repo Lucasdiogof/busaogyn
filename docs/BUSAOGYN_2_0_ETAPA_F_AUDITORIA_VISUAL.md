@@ -166,3 +166,16 @@ Cada correção tem teste de regressão. Os marcados com "mutação" foram confe
 2. Capturas de loja da versão pública (sem catálogo) nos tamanhos exigidos, a partir dos builds nativos.
 3. Teste em aparelho físico e com leitores de tela.
 4. Licença da CMTC para a versão completa (pedido técnico preparado na Etapa E, não enviado).
+
+---
+
+## 10. Fechamento da auditoria (12/12/2026, branch `feat/onboarding-planner`)
+
+Rodada final com a rede fictícia de QA (`app/test/support/qa_network.dart`, via harness local `app/dev_catalog/main.dart`, gitignored) e GPS simulado do emulador. Nenhum dado da CMTC foi usado; nenhum PNG/ZIP entra no repositório. Pacote em `C:\Users\lucas\BusaoGyn_QA\` (fora do repo): `busaogyn_etapa_f_qa.zip`, `etapa-f\galeria.html`, `etapa-f\CONTACT_SHEET.png`, `etapa-f\png\`, `etapa-f\RELATORIO_QA.md`, manifesto JSON/CSV.
+
+- **278 capturas**: 188 do app nativo Android (emulador API 37, dados FICTÍCIOS de QA) e 90 do site público (build antigo, sem planejador). Tamanhos 375×812, 390×844, 768×1024, 1024×1366, 1440×900; claro e escuro; pt completo, en em dois tamanhos, es só em Ajustes.
+- **Estados validados**: planejador vazio, viagem direta, baldeação em terminal, baldeação a pé, alimentadora, "Valor a confirmar com a RMTC", painéis recolhido/intermediário/expandido, traçado no mapa, origem por localização, localização longe da rede, permissão negada, origem por toque livre.
+- **Correção**: campos Origem/Destino do planejador sem padding horizontal (`trip_planner_widgets.dart`); texto do subtítulo do planejador em espanhol encurtado ("funciona offline") por truncar no cabeçalho.
+- **Não corrigido** (documentado): no celular, painel intermediário, as alternativas ficam abaixo da dobra após buscar; rolagem automática foi tentada e revertida por quebrar a diretriz de acessibilidade do teste (botão "No mapa" sem ação semântica dentro do cartão).
+- **Limitações reais**: sem simulador iOS/iPhone/iPad (host Windows) — nenhuma imagem iOS; tablet/desktop são o app Android com display emulado; ES/EN parciais porque o emulador ficou instável na recaptura; destino por toque livre só com teste de widget.
+- **Validação**: `dart format` 0 alterações, `flutter analyze` sem problemas, `flutter test` 683 passaram/3 ignorados; build web release limpo em `check-no-official-catalog.sh` e `check-bundle-secrets.sh`; controle positivo (arquivo canário) retorna 1.
