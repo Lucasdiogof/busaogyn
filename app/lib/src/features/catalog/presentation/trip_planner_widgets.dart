@@ -3,11 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/location/location_service.dart';
 import '../../../core/share/share_text.dart';
 import '../../../core/theme/busao_tokens.dart';
 import '../../../core/ui/busao_components.dart';
 import '../../saved_stops/domain/saved_stop.dart';
 import '../../saved_stops/presentation/cubit/saved_stops_cubit.dart';
+import '../../fares/domain/fare_calculator.dart';
+import '../../fares/domain/fare_rules.dart';
+import '../../transit/domain/entities/tracked_vehicle.dart';
+import '../domain/network_geojson.dart';
+import '../domain/point_trip.dart';
 import '../domain/route_geometry.dart';
 import '../domain/transit_catalog.dart';
 import '../domain/trip_planner.dart';
@@ -19,9 +25,27 @@ enum PlannerField { origin, destination }
 /// Estado do planejador (fica com a página para sobreviver à troca de aba).
 /// Tudo local: os textos digitados não saem do aparelho.
 class TripPlannerController extends ChangeNotifier {
-  TripPlannerController(this.catalog);
+  TripPlannerController(this.catalog, {this.location});
 
   final TransitCatalog catalog;
+
+  /// Posição do aparelho, só quando o passageiro toca em "minha localização".
+  final LocationService? location;
+
+  /// Origem por coordenada (localização). Exclusiva com [origin]; vive só em
+  /// memória e nunca é gravada nem enviada.
+  GeoPosition? originPoint;
+  double? originAccuracyM;
+  bool locating = false;
+  LocationProblem? locationProblem;
+
+  /// Resultado da busca por coordenada (explica falhas e pontos candidatos).
+  PointTripPlan? pointPlan;
+
+  /// Alternativas na ordem exibida, uma por item de [plan].options.
+  List<PointTripOption> shown = const [];
+  PlanCriterion criterion = PlanCriterion.recommended;
+  PaymentMethod payment = PaymentMethod.busaoCard;
 
   /// Grafo montado no primeiro uso (~2 ms com a base real).
   late final TripPlanner planner = TripPlanner(catalog);
@@ -43,7 +67,11 @@ class TripPlannerController extends ChangeNotifier {
         : options[i];
   }
 
-  bool get canSearch => origin != null && destination != null;
+  bool get hasOrigin => origin != null || originPoint != null;
+  bool get canSearch => hasOrigin && destination != null;
+
+  /// Viagens salvas guardam pontos do catálogo, não coordenadas.
+  bool get canSave => origin != null && destination != null;
 
   /// A viagem só aparece no mapa e o toque no mapa só preenche campos com
   /// Planejar aberto. Origem, destino e resultados ficam guardados.
@@ -57,6 +85,8 @@ class TripPlannerController extends ChangeNotifier {
   /// Limpa origem, destino e resultados.
   void clear() {
     origin = null;
+    originPoint = null;
+    locationProblem = null;
     destination = null;
     picking = null;
     _invalidate();
@@ -67,6 +97,8 @@ class TripPlannerController extends ChangeNotifier {
   bool selectionByUser = false;
 
   void _invalidate() {
+    pointPlan = null;
+    shown = const [];
     plan = null;
     selected = null;
     selectionByUser = false;
@@ -75,6 +107,8 @@ class TripPlannerController extends ChangeNotifier {
   void set(PlannerField field, String? stopId) {
     if (field == PlannerField.origin) {
       origin = stopId;
+      originPoint = null;
+      locationProblem = null;
     } else {
       destination = stopId;
     }
@@ -83,7 +117,28 @@ class TripPlannerController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> useMyLocation() async {
+    final service = location;
+    if (service == null || locating) return;
+    locating = true;
+    locationProblem = null;
+    notifyListeners();
+    try {
+      final fix = await service.current();
+      origin = null;
+      originPoint = fix.position;
+      originAccuracyM = fix.accuracyM;
+      picking = null;
+      _invalidate();
+    } on LocationFailure catch (e) {
+      locationProblem = e.problem;
+    }
+    locating = false;
+    notifyListeners();
+  }
+
   void swap() {
+    if (originPoint != null) return;
     final previous = origin;
     origin = destination;
     destination = previous;
@@ -107,11 +162,90 @@ class TripPlannerController extends ChangeNotifier {
 
   void search() {
     if (!canSearch) return;
-    plan = planner.plan(origin!, destination!);
-    selected = plan!.options.isEmpty ? null : 0;
+    final to = destination!;
+    if (origin case final from?) {
+      final result = planner.plan(from, to);
+      pointPlan = null;
+      plan = result;
+      shown = result.status == TripPlanStatus.ok
+          ? [for (final t in result.options) PointTripOption(t, 0, 0)]
+          : const [];
+    } else {
+      final stop = catalog.stop(to);
+      final target = stop == null ? null : stopPosition(stop);
+      if (target == null) {
+        pointPlan = null;
+        plan = const TripPlan(TripPlanStatus.unknownStop);
+        shown = const [];
+      } else {
+        final result = planBetweenPoints(planner, originPoint!, target);
+        pointPlan = result;
+        shown = result.options;
+        plan = switch (result.status) {
+          PointTripStatus.ok => TripPlan(
+            TripPlanStatus.ok,
+            const [],
+            result.truncated,
+          ),
+          PointTripStatus.samePlace => const TripPlan(TripPlanStatus.sameStop),
+          PointTripStatus.noStopNearOrigin => const TripPlan(
+            TripPlanStatus.noCoverageOrigin,
+          ),
+          PointTripStatus.noStopNearDestination => const TripPlan(
+            TripPlanStatus.noCoverageDestination,
+          ),
+          PointTripStatus.noRoute => TripPlan(
+            TripPlanStatus.noRoute,
+            const [],
+            result.truncated,
+          ),
+        };
+      }
+    }
+    _applyOrder();
+    selected = shown.isEmpty ? null : 0;
     selectionByUser = false;
     notifyListeners();
   }
+
+  /// Ordena [shown] pelo critério e deixa [plan] com as mesmas alternativas.
+  void _applyOrder() {
+    final current = plan;
+    if (current == null || current.status != TripPlanStatus.ok) return;
+    shown = [...shown]
+      ..sort((a, b) => PointTripOption.compare(a, b, criterion));
+    plan = TripPlan(current.status, [
+      for (final o in shown) o.trip,
+    ], current.truncated);
+  }
+
+  void setCriterion(PlanCriterion value) {
+    if (value == criterion) return;
+    criterion = value;
+    if (shown.isNotEmpty) {
+      _applyOrder();
+      selected = 0;
+      selectionByUser = false;
+    }
+    notifyListeners();
+  }
+
+  void setPayment(PaymentMethod value) {
+    if (value == payment) return;
+    payment = value;
+    notifyListeners();
+  }
+
+  /// Critérios em que a alternativa vence (só com 2+ alternativas).
+  Set<PlanCriterion> winners(PointTripOption option) => {
+    if (shown.length > 1)
+      for (final c in PlanCriterion.values.skip(1))
+        if (option.metric(c) == shown.map((o) => o.metric(c)).reduce(_min) &&
+            shown.any((o) => o.metric(c) != option.metric(c)))
+          c,
+  };
+
+  static num _min(num a, num b) => a < b ? a : b;
 
   /// Conta os toques em "Ver no mapa": tocar de novo na alternativa já
   /// mostrada reenquadra (o passageiro pode ter movido o mapa).
@@ -184,15 +318,15 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // O título fica no cabeçalho da tela; aqui só salvar e limpar.
-            if (_c.origin != null || _c.destination != null)
+            if (_c.hasOrigin || _c.destination != null)
               // Wrap: com fonte grande os botões descem em vez de transbordar.
               Wrap(
-                alignment: _c.canSearch && widget.onToggleSave != null
+                alignment: _c.canSave && widget.onToggleSave != null
                     ? WrapAlignment.spaceBetween
                     : WrapAlignment.end,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (_c.canSearch && widget.onToggleSave != null)
+                  if (_c.canSave && widget.onToggleSave != null)
                     TextButton.icon(
                       key: const ValueKey('planner-save'),
                       onPressed: widget.onToggleSave,
@@ -227,7 +361,9 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
               child: IconButton(
                 key: const ValueKey('planner-swap'),
                 tooltip: l10n.plannerSwap,
-                onPressed: _c.origin == null && _c.destination == null
+                onPressed:
+                    _c.originPoint != null ||
+                        (_c.origin == null && _c.destination == null)
                     ? null
                     : _c.swap,
                 icon: const Icon(Icons.swap_vert_rounded),
@@ -256,6 +392,55 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
         ? l10n.plannerOrigin
         : l10n.plannerDestination;
     final picking = _c.picking == field;
+    if (field == PlannerField.origin && _c.originPoint != null) {
+      return Semantics(
+        container: true,
+        child: Container(
+          key: const ValueKey('planner-origin-point'),
+          padding: const EdgeInsets.fromLTRB(Space.sm, Space.xs, 0, Space.xs),
+          decoration: BoxDecoration(
+            color: tokens.card,
+            borderRadius: BorderRadius.circular(Radii.field),
+            border: Border.all(color: tokens.hairline),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.my_location_rounded, color: tokens.accentText),
+              const SizedBox(width: Space.xs),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(fontSize: 12, color: tokens.mutedText),
+                    ),
+                    Text(
+                      l10n.plannerMyLocation,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: tokens.strongText,
+                      ),
+                    ),
+                    if (_c.originAccuracyM case final accuracy?)
+                      Text(
+                        l10n.plannerLocationAccuracy(accuracy.round()),
+                        style: TextStyle(fontSize: 12, color: tokens.mutedText),
+                      ),
+                  ],
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('planner-clear-origin'),
+                tooltip: l10n.clearCode,
+                onPressed: () => _c.set(field, null),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (id != null) {
       final stop = _c.catalog.stop(id);
       final covered = _c.planner.covers(id);
@@ -391,6 +576,33 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
             ),
           ),
         ),
+        if (field == PlannerField.origin && _c.location != null) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('planner-my-location'),
+              onPressed: _c.locating ? null : _c.useMyLocation,
+              icon: const Icon(Icons.my_location_rounded, size: 18),
+              label: Text(
+                _c.locating ? l10n.nearbyLocating : l10n.plannerUseMyLocation,
+              ),
+            ),
+          ),
+          if (_c.locationProblem case final problem?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.xxs),
+              child: FootNote(
+                key: const ValueKey('planner-location-problem'),
+                child: Text(switch (problem) {
+                  LocationProblem.denied => l10n.nearbyDenied,
+                  LocationProblem.deniedForever => l10n.nearbyDeniedForever,
+                  LocationProblem.serviceOff => l10n.nearbyServiceOff,
+                  LocationProblem.timeout => l10n.nearbyTimeout,
+                  LocationProblem.unavailable => l10n.nearbyUnavailable,
+                }),
+              ),
+            ),
+        ],
         if (picking)
           Padding(
             padding: const EdgeInsets.only(top: Space.xxs),
@@ -441,14 +653,24 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
   }
 
   List<Widget> _results(BuildContext context, TripPlan plan) {
-    final message = switch (plan.status) {
-      TripPlanStatus.ok => null,
-      TripPlanStatus.sameStop => l10n.plannerSameStop,
-      TripPlanStatus.unknownStop => l10n.plannerUnknownStop,
-      TripPlanStatus.noCoverageOrigin => l10n.plannerNoCoverageOrigin,
-      TripPlanStatus.noCoverageDestination => l10n.plannerNoCoverageDestination,
-      TripPlanStatus.noRoute => l10n.plannerNoRoute,
-    };
+    final point = _c.pointPlan;
+    final message = point != null && point.status != PointTripStatus.ok
+        ? switch (point.status) {
+            PointTripStatus.samePlace => l10n.plannerPointSamePlace,
+            PointTripStatus.noStopNearOrigin => l10n.plannerPointNoStopOrigin,
+            PointTripStatus.noStopNearDestination =>
+              l10n.plannerPointNoStopDestination,
+            _ => l10n.plannerNoRoute,
+          }
+        : switch (plan.status) {
+            TripPlanStatus.ok => null,
+            TripPlanStatus.sameStop => l10n.plannerSameStop,
+            TripPlanStatus.unknownStop => l10n.plannerUnknownStop,
+            TripPlanStatus.noCoverageOrigin => l10n.plannerNoCoverageOrigin,
+            TripPlanStatus.noCoverageDestination =>
+              l10n.plannerNoCoverageDestination,
+            TripPlanStatus.noRoute => l10n.plannerNoRoute,
+          };
     if (message != null) {
       return [
         MessageView(
@@ -459,10 +681,38 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
         ),
       ];
     }
+    final fareDate = DateFormat.yMd(
+      Localizations.localeOf(context).toString(),
+    ).format(goianiaFareRules.checkedOn);
     return [
       SectionLabel(
         icon: Icons.format_list_bulleted_rounded,
         label: l10n.plannerResultsTitle(plan.options.length),
+      ),
+      const SizedBox(height: Space.xs),
+      if (plan.options.length > 1) ...[
+        _ChoiceRow<PlanCriterion>(
+          keyPrefix: 'planner-sort',
+          title: l10n.plannerSortTitle,
+          values: PlanCriterion.values,
+          selected: _c.criterion,
+          label: _criterionLabel,
+          onSelected: _c.setCriterion,
+        ),
+        const SizedBox(height: Space.xs),
+      ],
+      _ChoiceRow<PaymentMethod>(
+        keyPrefix: 'planner-pay',
+        title: l10n.plannerPaymentTitle,
+        values: PaymentMethod.values,
+        selected: _c.payment,
+        label: (m) => switch (m) {
+          PaymentMethod.busaoCard => l10n.payBusaoCard,
+          PaymentMethod.contactlessBank => l10n.payContactless,
+          PaymentMethod.eventualCard => l10n.payEventual,
+          PaymentMethod.other => l10n.payOther,
+        },
+        onSelected: _c.setPayment,
       ),
       const SizedBox(height: Space.xs),
       for (var i = 0; i < plan.options.length; i++) ...[
@@ -470,6 +720,13 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
           key: ValueKey('planner-option-$i'),
           catalog: _c.catalog,
           option: plan.options[i],
+          point: i < _c.shown.length ? _c.shown[i] : null,
+          winners: i < _c.shown.length
+              ? _c.winners(_c.shown[i])
+              : const <PlanCriterion>{},
+          fare: estimateFare([
+            for (final l in plan.options[i].legs) l.shape.lineId,
+          ], _c.payment),
           selected: _c.selected == i,
           onSelect: () => _c.select(i),
           onOpenStop: widget.onOpenStop,
@@ -489,6 +746,8 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
             ),
           ),
         ),
+      FootNote(child: Text(l10n.plannerWalkNote)),
+      FootNote(child: Text(l10n.fareReference(fareDate))),
       if (plan.truncated) FootNote(child: Text(l10n.plannerTruncated)),
       FootNote(child: Text(l10n.plannerNoTimes)),
     ];
@@ -499,6 +758,9 @@ class _OptionCard extends StatelessWidget {
   const _OptionCard({
     required this.catalog,
     required this.option,
+    required this.fare,
+    this.point,
+    this.winners = const {},
     required this.selected,
     required this.onSelect,
     required this.onOpenStop,
@@ -507,6 +769,9 @@ class _OptionCard extends StatelessWidget {
 
   final TransitCatalog catalog;
   final TripOption option;
+  final PointTripOption? point;
+  final Set<PlanCriterion> winners;
+  final FareEstimate fare;
   final bool selected;
   final VoidCallback onSelect;
   final ValueChanged<String> onOpenStop;
@@ -519,6 +784,23 @@ class _OptionCard extends StatelessWidget {
     TripCaution.inferredHub => l10n.plannerCautionHub,
     TripCaution.sameStation => l10n.plannerCautionSameStation,
   };
+
+  Widget _noteRow(BusaoTokens tokens, IconData icon, String text) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: tokens.mutedText),
+        const SizedBox(width: Space.xs),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontSize: 12.5, color: tokens.softText),
+          ),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -675,7 +957,34 @@ class _OptionCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (winners.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.xxs),
+                  child: Text(
+                    winners.map(_criterionLabel).join(' · '),
+                    key: ValueKey('planner-winners-${option.key}'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.accentText,
+                    ),
+                  ),
+                ),
+              if (point case final p?)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.xxs),
+                  child: Text(
+                    l10n.plannerSummary(_km(context, p.rideM), p.walkM),
+                    style: TextStyle(fontSize: 12.5, color: tokens.softText),
+                  ),
+                ),
               const SizedBox(height: Space.xs),
+              if (point != null && point!.accessM > 0)
+                _noteRow(
+                  tokens,
+                  Icons.directions_walk_rounded,
+                  l10n.plannerWalkTo(point!.accessM),
+                ),
               stopLine(
                 Icons.trip_origin_rounded,
                 l10n.plannerBoard,
@@ -703,6 +1012,17 @@ class _OptionCard extends StatelessWidget {
                 Icons.place_rounded,
                 l10n.plannerAlight,
                 legs.last.alight.stopId,
+              ),
+              if (point != null && point!.egressM > 0)
+                _noteRow(
+                  tokens,
+                  Icons.directions_walk_rounded,
+                  l10n.plannerWalkFrom(point!.egressM),
+                ),
+              const SizedBox(height: Space.xxs),
+              _FareLine(
+                fare: fare,
+                key: ValueKey('planner-fare-${option.key}'),
               ),
               if (option.cautions.isNotEmpty) ...[
                 const SizedBox(height: Space.xxs),
@@ -944,4 +1264,113 @@ class _RenameTripDialogState extends State<_RenameTripDialog> {
       ),
     ],
   );
+}
+
+String _criterionLabel(PlanCriterion c) => switch (c) {
+  PlanCriterion.recommended => l10n.sortRecommended,
+  PlanCriterion.fewestTransfers => l10n.sortTransfers,
+  PlanCriterion.leastWalk => l10n.sortWalk,
+  PlanCriterion.shortestDistance => l10n.sortDistance,
+  PlanCriterion.mostReliable => l10n.sortReliable,
+};
+
+/// Linha de opções (ordenação, pagamento): rótulo e chips que quebram linha.
+class _ChoiceRow<T> extends StatelessWidget {
+  const _ChoiceRow({
+    required this.keyPrefix,
+    required this.title,
+    required this.values,
+    required this.selected,
+    required this.label,
+    required this.onSelected,
+  });
+
+  final String keyPrefix;
+  final String title;
+  final List<T> values;
+  final T selected;
+  final String Function(T) label;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: TextStyle(fontSize: 12, color: tokens.mutedText)),
+        const SizedBox(height: Space.xxs),
+        Wrap(
+          spacing: Space.xs,
+          runSpacing: Space.xxs,
+          children: [
+            for (final v in values)
+              ChoiceChip(
+                key: ValueKey('$keyPrefix-${(v as Enum).name}'),
+                label: Text(label(v)),
+                selected: v == selected,
+                onSelected: (_) => onSelected(v),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Tarifa estimada com as condições que a limitam, em palavras simples.
+class _FareLine extends StatelessWidget {
+  const _FareLine({required this.fare, super.key});
+
+  final FareEstimate fare;
+
+  String _note(FareNote n) => switch (n) {
+    FareNote.withinWindow => l10n.fareNoteWithinWindow,
+    FareNote.integrationNeedsBusaoCard => l10n.fareNoteNeedsBusaoCard,
+    FareNote.halfFareFeederCompletes => l10n.fareNoteHalfFeeder,
+    FareNote.halfFareAfterFirst => l10n.fareNoteHalfAfterFirst,
+    FareNote.beyondIntegrationLimit => l10n.fareNoteBeyondLimit,
+    FareNote.worstCasePerBoarding => l10n.fareNoteWorstCase,
+    FareNote.noBoardings => l10n.fareUndetermined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final min = fare.minCents;
+    final max = fare.maxCents;
+    final value = min == null || max == null
+        ? l10n.fareUndetermined
+        : min == max
+        ? formatReais(min)
+        : l10n.fareRange(formatReais(min), formatReais(max));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: '${l10n.fareLabel}: ',
+                style: TextStyle(color: tokens.mutedText),
+              ),
+              TextSpan(
+                text: value,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: tokens.strongText,
+                ),
+              ),
+            ],
+          ),
+          style: const TextStyle(fontSize: 13.5),
+        ),
+        for (final n in fare.notes)
+          Text(
+            '• ${_note(n)}',
+            style: TextStyle(fontSize: 12, color: tokens.mutedText),
+          ),
+      ],
+    );
+  }
 }

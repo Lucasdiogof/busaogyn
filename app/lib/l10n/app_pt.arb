@@ -1558,5 +1558,109 @@
   "settingsOnboarding": "Rever apresentação",
   "@settingsOnboarding": {},
   "settingsOnboardingBody": "Veja de novo as telas de boas-vindas.",
-  "@settingsOnboardingBody": {}
+  "@settingsOnboardingBody": {},
+  "plannerMyLocation": "Minha localização",
+  "@plannerMyLocation": {},
+  "plannerUseMyLocation": "Usar minha localização",
+  "@plannerUseMyLocation": {},
+  "plannerLocationAccuracy": "± {meters} m",
+  "@plannerLocationAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerSortTitle": "Ordenar por",
+  "@plannerSortTitle": {},
+  "plannerPaymentTitle": "Como você paga?",
+  "@plannerPaymentTitle": {},
+  "sortRecommended": "Recomendada",
+  "@sortRecommended": {},
+  "sortTransfers": "Menos baldeações",
+  "@sortTransfers": {},
+  "sortWalk": "Menos caminhada",
+  "@sortWalk": {},
+  "sortDistance": "Menor distância",
+  "@sortDistance": {},
+  "sortReliable": "Mais confiável",
+  "@sortReliable": {},
+  "payBusaoCard": "Cartão Bilhete Único",
+  "@payBusaoCard": {},
+  "payContactless": "Cartão bancário por aproximação",
+  "@payContactless": {},
+  "payEventual": "Sitpass Eventual",
+  "@payEventual": {},
+  "payOther": "Outro ou não sei",
+  "@payOther": {},
+  "plannerPointNoStopOrigin": "Não há ponto com trajeto conhecido a até 800 m da origem (em linha reta). Tente outra origem.",
+  "@plannerPointNoStopOrigin": {},
+  "plannerPointNoStopDestination": "Não há ponto com trajeto conhecido a até 800 m do destino (em linha reta). Tente outro destino.",
+  "@plannerPointNoStopDestination": {},
+  "plannerPointSamePlace": "Origem e destino estão praticamente no mesmo lugar.",
+  "@plannerPointSamePlace": {},
+  "plannerWalkTo": "Caminhe ~{meters} m (linha reta) até o ponto de embarque.",
+  "@plannerWalkTo": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerWalkFrom": "Depois, ~{meters} m (linha reta) até o destino.",
+  "@plannerWalkFrom": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerSummary": "{km} km de ônibus · caminhada ~{walk} m em linha reta",
+  "@plannerSummary": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "walk": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerWalkNote": "Caminhadas em linha reta: calçadas e travessias não são conhecidas, então o caminho real pode ser maior.",
+  "@plannerWalkNote": {},
+  "fareLabel": "Tarifa",
+  "@fareLabel": {},
+  "fareUndetermined": "Valor a confirmar com a RMTC",
+  "@fareUndetermined": {},
+  "fareRange": "{min} a {max}",
+  "@fareRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "fareNoteWithinWindow": "Vale se todos os embarques ocorrerem em até 2h30 do primeiro.",
+  "@fareNoteWithinWindow": {},
+  "fareNoteNeedsBusaoCard": "A integração gratuita só está documentada para o Cartão Bilhete Único.",
+  "@fareNoteNeedsBusaoCard": {},
+  "fareNoteHalfFeeder": "Alimentadora com Meia Tarifa: R$ 2,15 no embarque; para seguir viagem, mais R$ 2,15 no terminal.",
+  "@fareNoteHalfFeeder": {},
+  "fareNoteHalfAfterFirst": "Há alimentadora de Meia Tarifa depois do primeiro ônibus: a regra de integração não é publicada.",
+  "@fareNoteHalfAfterFirst": {},
+  "fareNoteBeyondLimit": "Mais ônibus que as 4 integrações gratuitas: a regra não é publicada.",
+  "@fareNoteBeyondLimit": {},
+  "fareNoteWorstCase": "Pior caso: tarifa cheia a cada embarque.",
+  "@fareNoteWorstCase": {},
+  "fareReference": "Regras conferidas em {date} nas páginas da RMTC (Bilhete Único, Meia Tarifa e BRT). Elas não informam data de vigência; confirme na RMTC.",
+  "@fareReference": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

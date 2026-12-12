@@ -1855,4 +1855,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOnboardingBody => 'See the welcome screens again.';
+
+  @override
+  String get plannerMyLocation => 'My location';
+
+  @override
+  String get plannerUseMyLocation => 'Use my location';
+
+  @override
+  String plannerLocationAccuracy(int meters) {
+    return '± $meters m';
+  }
+
+  @override
+  String get plannerSortTitle => 'Sort by';
+
+  @override
+  String get plannerPaymentTitle => 'How do you pay?';
+
+  @override
+  String get sortRecommended => 'Recommended';
+
+  @override
+  String get sortTransfers => 'Fewest transfers';
+
+  @override
+  String get sortWalk => 'Least walking';
+
+  @override
+  String get sortDistance => 'Shortest distance';
+
+  @override
+  String get sortReliable => 'Most reliable';
+
+  @override
+  String get payBusaoCard => 'Bilhete Único card';
+
+  @override
+  String get payContactless => 'Contactless bank card';
+
+  @override
+  String get payEventual => 'Sitpass Eventual';
+
+  @override
+  String get payOther => 'Other or not sure';
+
+  @override
+  String get plannerPointNoStopOrigin =>
+      'No stop with a known route within 800 m (straight line) of the origin. Try another origin.';
+
+  @override
+  String get plannerPointNoStopDestination =>
+      'No stop with a known route within 800 m (straight line) of the destination. Try another destination.';
+
+  @override
+  String get plannerPointSamePlace =>
+      'Origin and destination are practically the same place.';
+
+  @override
+  String plannerWalkTo(int meters) {
+    return 'Walk ~$meters m (straight line) to the boarding stop.';
+  }
+
+  @override
+  String plannerWalkFrom(int meters) {
+    return 'Then ~$meters m (straight line) to the destination.';
+  }
+
+  @override
+  String plannerSummary(String km, int walk) {
+    return '$km km by bus · walking ~$walk m in a straight line';
+  }
+
+  @override
+  String get plannerWalkNote =>
+      'Walking is measured in a straight line: sidewalks and crossings are unknown, so the real path may be longer.';
+
+  @override
+  String get fareLabel => 'Fare';
+
+  @override
+  String get fareUndetermined => 'Amount to be confirmed with RMTC';
+
+  @override
+  String fareRange(String min, String max) {
+    return '$min to $max';
+  }
+
+  @override
+  String get fareNoteWithinWindow =>
+      'Applies if all boardings happen within 2h30 of the first.';
+
+  @override
+  String get fareNoteNeedsBusaoCard =>
+      'Free transfers are only documented for the Bilhete Único card.';
+
+  @override
+  String get fareNoteHalfFeeder =>
+      'Half-fare feeder line: R\$ 2.15 on boarding; to continue, another R\$ 2.15 at the terminal.';
+
+  @override
+  String get fareNoteHalfAfterFirst =>
+      'A half-fare feeder line comes after the first bus: the transfer rule is not published.';
+
+  @override
+  String get fareNoteBeyondLimit =>
+      'More buses than the 4 free transfers: the rule is not published.';
+
+  @override
+  String get fareNoteWorstCase => 'Worst case: full fare on every boarding.';
+
+  @override
+  String fareReference(String date) {
+    return 'Rules checked on $date on the RMTC pages (Bilhete Único, Meia Tarifa and BRT). They give no effective date; confirm with RMTC.';
+  }
 }

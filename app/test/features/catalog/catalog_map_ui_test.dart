@@ -107,9 +107,10 @@ class _OfflineRepository extends _Repository {
 /// Localização de mentira: devolve a posição ou lança o problema; conta
 /// pedidos e aberturas dos ajustes.
 class _FakeLocation implements LocationService {
-  _FakeLocation.ok({this.accuracy = 12})
-    : problem = null,
-      fix = const GeoPosition(latitude: -16.6805, longitude: -49.2605);
+  _FakeLocation.ok({
+    this.accuracy = 12,
+    this.fix = const GeoPosition(latitude: -16.6805, longitude: -49.2605),
+  }) : problem = null;
   _FakeLocation.failing(LocationProblem this.problem)
     : fix = null,
       accuracy = 0;
@@ -616,6 +617,69 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('planejador: minha localização como origem, tarifa e pagamento', (
+    tester,
+  ) async {
+    final location = _FakeLocation.ok(
+      accuracy: 20,
+      // ~30 m do ponto 'trindade' (-16.65, -49.49).
+      fix: const GeoPosition(latitude: -16.6502, longitude: -49.4902),
+    );
+    await _pump(tester, _Repository(routeName: null), location: location);
+    await _tapKey(tester, 'dock-plan');
+    expect(location.calls, 0, reason: 'só pede a posição por ação do usuário');
+    await _tapKey(tester, 'planner-my-location');
+    expect(location.calls, 1);
+    expect(find.byKey(const ValueKey('planner-origin-point')), findsOneWidget);
+    expect(find.text('Minha localização'), findsOneWidget);
+    expect(find.text('± 20 m'), findsOneWidget);
+
+    await _tapKey(tester, 'planner-pick-destination');
+    _map(tester).onStopTap!('1201');
+    await tester.pumpAndSettle();
+    await _tapKey(tester, 'planner-search');
+    expect(find.byKey(const ValueKey('planner-option-0')), findsOneWidget);
+    expect(
+      find.textContaining('(linha reta) até o ponto de embarque'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Caminhadas em linha reta'), findsOneWidget);
+    expect(find.textContaining('conferidas em 12/12/2026'), findsOneWidget);
+
+    // Tarifa: Bilhete Único não multiplica; outros meios mostram faixa.
+    expect(find.textContaining('R\$ 4,30'), findsWidgets);
+    expect(find.textContaining('R\$ 8,60'), findsNothing);
+    await _tapKey(tester, 'planner-pay-contactlessBank');
+    expect(find.textContaining('R\$ 4,30 a R\$ 8,60'), findsOneWidget);
+    expect(find.textContaining('Pior caso'), findsOneWidget);
+    // Viagem por coordenada não vai para Salvos; inverter fica desligado.
+    expect(find.byKey(const ValueKey('planner-save')), findsNothing);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const ValueKey('planner-swap')))
+          .onPressed,
+      isNull,
+    );
+    await _tapKey(tester, 'planner-clear-origin');
+    expect(find.byKey(const ValueKey('planner-origin-point')), findsNothing);
+    expect(_CountingMap.created, 1);
+  });
+
+  testWidgets('planejador: permissão de localização negada', (tester) async {
+    final location = _FakeLocation.failing(LocationProblem.denied);
+    await _pump(tester, _Repository(routeName: null), location: location);
+    await _tapKey(tester, 'dock-plan');
+    await _tapKey(tester, 'planner-my-location');
+    expect(
+      find.byKey(const ValueKey('planner-location-problem')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Sem permissão de localização'), findsOneWidget);
+    expect(find.byKey(const ValueKey('planner-origin-point')), findsNothing);
+    // A busca por ponto continua disponível.
+    expect(find.byKey(const ValueKey('planner-input-origin')), findsOneWidget);
+  });
+
   testWidgets('planejador: origem pela busca, destino no mapa, baldeação', (
     tester,
   ) async {
@@ -771,6 +835,8 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 336);
       await tester.pumpAndSettle();
       await tester.enterText(input, 'rua');
+      // Deixa o ensureVisible adiado (250 ms) do campo disparar.
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle();
       final field = tester.getRect(input);
       const keyboardTop = 844 - 336;

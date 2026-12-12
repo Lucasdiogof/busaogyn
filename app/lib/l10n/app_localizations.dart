@@ -2976,6 +2976,192 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Veja de novo as telas de boas-vindas.'**
   String get settingsOnboardingBody;
+
+  /// No description provided for @plannerMyLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minha localização'**
+  String get plannerMyLocation;
+
+  /// No description provided for @plannerUseMyLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar minha localização'**
+  String get plannerUseMyLocation;
+
+  /// No description provided for @plannerLocationAccuracy.
+  ///
+  /// In pt, this message translates to:
+  /// **'± {meters} m'**
+  String plannerLocationAccuracy(int meters);
+
+  /// No description provided for @plannerSortTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordenar por'**
+  String get plannerSortTitle;
+
+  /// No description provided for @plannerPaymentTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como você paga?'**
+  String get plannerPaymentTitle;
+
+  /// No description provided for @sortRecommended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendada'**
+  String get sortRecommended;
+
+  /// No description provided for @sortTransfers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menos baldeações'**
+  String get sortTransfers;
+
+  /// No description provided for @sortWalk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menos caminhada'**
+  String get sortWalk;
+
+  /// No description provided for @sortDistance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menor distância'**
+  String get sortDistance;
+
+  /// No description provided for @sortReliable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais confiável'**
+  String get sortReliable;
+
+  /// No description provided for @payBusaoCard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cartão Bilhete Único'**
+  String get payBusaoCard;
+
+  /// No description provided for @payContactless.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cartão bancário por aproximação'**
+  String get payContactless;
+
+  /// No description provided for @payEventual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sitpass Eventual'**
+  String get payEventual;
+
+  /// No description provided for @payOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro ou não sei'**
+  String get payOther;
+
+  /// No description provided for @plannerPointNoStopOrigin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há ponto com trajeto conhecido a até 800 m da origem (em linha reta). Tente outra origem.'**
+  String get plannerPointNoStopOrigin;
+
+  /// No description provided for @plannerPointNoStopDestination.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há ponto com trajeto conhecido a até 800 m do destino (em linha reta). Tente outro destino.'**
+  String get plannerPointNoStopDestination;
+
+  /// No description provided for @plannerPointSamePlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Origem e destino estão praticamente no mesmo lugar.'**
+  String get plannerPointSamePlace;
+
+  /// No description provided for @plannerWalkTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Caminhe ~{meters} m (linha reta) até o ponto de embarque.'**
+  String plannerWalkTo(int meters);
+
+  /// No description provided for @plannerWalkFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois, ~{meters} m (linha reta) até o destino.'**
+  String plannerWalkFrom(int meters);
+
+  /// No description provided for @plannerSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'{km} km de ônibus · caminhada ~{walk} m em linha reta'**
+  String plannerSummary(String km, int walk);
+
+  /// No description provided for @plannerWalkNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Caminhadas em linha reta: calçadas e travessias não são conhecidas, então o caminho real pode ser maior.'**
+  String get plannerWalkNote;
+
+  /// No description provided for @fareLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarifa'**
+  String get fareLabel;
+
+  /// No description provided for @fareUndetermined.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor a confirmar com a RMTC'**
+  String get fareUndetermined;
+
+  /// No description provided for @fareRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'{min} a {max}'**
+  String fareRange(String min, String max);
+
+  /// No description provided for @fareNoteWithinWindow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale se todos os embarques ocorrerem em até 2h30 do primeiro.'**
+  String get fareNoteWithinWindow;
+
+  /// No description provided for @fareNoteNeedsBusaoCard.
+  ///
+  /// In pt, this message translates to:
+  /// **'A integração gratuita só está documentada para o Cartão Bilhete Único.'**
+  String get fareNoteNeedsBusaoCard;
+
+  /// No description provided for @fareNoteHalfFeeder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alimentadora com Meia Tarifa: R\$ 2,15 no embarque; para seguir viagem, mais R\$ 2,15 no terminal.'**
+  String get fareNoteHalfFeeder;
+
+  /// No description provided for @fareNoteHalfAfterFirst.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há alimentadora de Meia Tarifa depois do primeiro ônibus: a regra de integração não é publicada.'**
+  String get fareNoteHalfAfterFirst;
+
+  /// No description provided for @fareNoteBeyondLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais ônibus que as 4 integrações gratuitas: a regra não é publicada.'**
+  String get fareNoteBeyondLimit;
+
+  /// No description provided for @fareNoteWorstCase.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pior caso: tarifa cheia a cada embarque.'**
+  String get fareNoteWorstCase;
+
+  /// No description provided for @fareReference.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras conferidas em {date} nas páginas da RMTC (Bilhete Único, Meia Tarifa e BRT). Elas não informam data de vigência; confirme na RMTC.'**
+  String fareReference(String date);
 }
 
 class _AppLocalizationsDelegate

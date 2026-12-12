@@ -558,5 +558,84 @@
   "onboardingBody3": "Guarda tus paradas y líneas favoritas para volver a ellas con un toque.",
   "onboardingBody3Catalog": "Encuentra paradas cerca de ti y guarda favoritas para volver a ellas con un toque. La ubicación solo se usa cuando tú lo pides.",
   "settingsOnboarding": "Ver la presentación de nuevo",
-  "settingsOnboardingBody": "Vuelve a ver las pantallas de bienvenida."
+  "settingsOnboardingBody": "Vuelve a ver las pantallas de bienvenida.",
+  "plannerMyLocation": "Mi ubicación",
+  "plannerUseMyLocation": "Usar mi ubicación",
+  "plannerLocationAccuracy": "± {meters} m",
+  "@plannerLocationAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerSortTitle": "Ordenar por",
+  "plannerPaymentTitle": "¿Cómo pagas?",
+  "sortRecommended": "Recomendada",
+  "sortTransfers": "Menos transbordos",
+  "sortWalk": "Menos caminata",
+  "sortDistance": "Menor distancia",
+  "sortReliable": "Más confiable",
+  "payBusaoCard": "Tarjeta Bilhete Único",
+  "payContactless": "Tarjeta bancaria sin contacto",
+  "payEventual": "Sitpass Eventual",
+  "payOther": "Otro o no sé",
+  "plannerPointNoStopOrigin": "No hay parada con recorrido conocido a menos de 800 m (línea recta) del origen. Prueba otro origen.",
+  "plannerPointNoStopDestination": "No hay parada con recorrido conocido a menos de 800 m (línea recta) del destino. Prueba otro destino.",
+  "plannerPointSamePlace": "Origen y destino están prácticamente en el mismo lugar.",
+  "plannerWalkTo": "Camina ~{meters} m (línea recta) hasta la parada de abordaje.",
+  "@plannerWalkTo": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerWalkFrom": "Luego, ~{meters} m (línea recta) hasta el destino.",
+  "@plannerWalkFrom": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerSummary": "{km} km en autobús · caminata ~{walk} m en línea recta",
+  "@plannerSummary": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "walk": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerWalkNote": "Las caminatas se miden en línea recta: no se conocen aceras ni cruces, así que el camino real puede ser mayor.",
+  "fareLabel": "Tarifa",
+  "fareUndetermined": "Valor por confirmar con la RMTC",
+  "fareRange": "{min} a {max}",
+  "@fareRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "fareNoteWithinWindow": "Vale si todos los abordajes ocurren dentro de 2h30 del primero.",
+  "fareNoteNeedsBusaoCard": "La integración gratuita solo está documentada para la tarjeta Bilhete Único.",
+  "fareNoteHalfFeeder": "Alimentadora con media tarifa: R$ 2,15 al abordar; para seguir, otros R$ 2,15 en la terminal.",
+  "fareNoteHalfAfterFirst": "Hay una alimentadora de media tarifa después del primer autobús: la regla de integración no es pública.",
+  "fareNoteBeyondLimit": "Más autobuses que las 4 integraciones gratuitas: la regla no es pública.",
+  "fareNoteWorstCase": "Peor caso: tarifa completa en cada abordaje.",
+  "fareReference": "Reglas verificadas el {date} en las páginas de la RMTC (Bilhete Único, Meia Tarifa y BRT). No informan fecha de vigencia; confirma con la RMTC.",
+  "@fareReference": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

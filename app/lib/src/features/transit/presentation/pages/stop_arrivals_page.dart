@@ -201,8 +201,10 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
     final current = _plannerController;
     if (current != null && identical(current.catalog, catalog)) return current;
     current?.removeListener(_onPlannerChanged);
-    return _plannerController = TripPlannerController(catalog)
-      ..addListener(_onPlannerChanged);
+    return _plannerController = TripPlannerController(
+      catalog,
+      location: widget.locationService,
+    )..addListener(_onPlannerChanged);
   }
 
   TripOption? _shownPlan;

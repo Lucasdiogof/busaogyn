@@ -1864,4 +1864,119 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsOnboardingBody =>
       'Vuelve a ver las pantallas de bienvenida.';
+
+  @override
+  String get plannerMyLocation => 'Mi ubicación';
+
+  @override
+  String get plannerUseMyLocation => 'Usar mi ubicación';
+
+  @override
+  String plannerLocationAccuracy(int meters) {
+    return '± $meters m';
+  }
+
+  @override
+  String get plannerSortTitle => 'Ordenar por';
+
+  @override
+  String get plannerPaymentTitle => '¿Cómo pagas?';
+
+  @override
+  String get sortRecommended => 'Recomendada';
+
+  @override
+  String get sortTransfers => 'Menos transbordos';
+
+  @override
+  String get sortWalk => 'Menos caminata';
+
+  @override
+  String get sortDistance => 'Menor distancia';
+
+  @override
+  String get sortReliable => 'Más confiable';
+
+  @override
+  String get payBusaoCard => 'Tarjeta Bilhete Único';
+
+  @override
+  String get payContactless => 'Tarjeta bancaria sin contacto';
+
+  @override
+  String get payEventual => 'Sitpass Eventual';
+
+  @override
+  String get payOther => 'Otro o no sé';
+
+  @override
+  String get plannerPointNoStopOrigin =>
+      'No hay parada con recorrido conocido a menos de 800 m (línea recta) del origen. Prueba otro origen.';
+
+  @override
+  String get plannerPointNoStopDestination =>
+      'No hay parada con recorrido conocido a menos de 800 m (línea recta) del destino. Prueba otro destino.';
+
+  @override
+  String get plannerPointSamePlace =>
+      'Origen y destino están prácticamente en el mismo lugar.';
+
+  @override
+  String plannerWalkTo(int meters) {
+    return 'Camina ~$meters m (línea recta) hasta la parada de abordaje.';
+  }
+
+  @override
+  String plannerWalkFrom(int meters) {
+    return 'Luego, ~$meters m (línea recta) hasta el destino.';
+  }
+
+  @override
+  String plannerSummary(String km, int walk) {
+    return '$km km en autobús · caminata ~$walk m en línea recta';
+  }
+
+  @override
+  String get plannerWalkNote =>
+      'Las caminatas se miden en línea recta: no se conocen aceras ni cruces, así que el camino real puede ser mayor.';
+
+  @override
+  String get fareLabel => 'Tarifa';
+
+  @override
+  String get fareUndetermined => 'Valor por confirmar con la RMTC';
+
+  @override
+  String fareRange(String min, String max) {
+    return '$min a $max';
+  }
+
+  @override
+  String get fareNoteWithinWindow =>
+      'Vale si todos los abordajes ocurren dentro de 2h30 del primero.';
+
+  @override
+  String get fareNoteNeedsBusaoCard =>
+      'La integración gratuita solo está documentada para la tarjeta Bilhete Único.';
+
+  @override
+  String get fareNoteHalfFeeder =>
+      'Alimentadora con media tarifa: R\$ 2,15 al abordar; para seguir, otros R\$ 2,15 en la terminal.';
+
+  @override
+  String get fareNoteHalfAfterFirst =>
+      'Hay una alimentadora de media tarifa después del primer autobús: la regla de integración no es pública.';
+
+  @override
+  String get fareNoteBeyondLimit =>
+      'Más autobuses que las 4 integraciones gratuitas: la regla no es pública.';
+
+  @override
+  String get fareNoteWorstCase =>
+      'Peor caso: tarifa completa en cada abordaje.';
+
+  @override
+  String fareReference(String date) {
+    return 'Reglas verificadas el $date en las páginas de la RMTC (Bilhete Único, Meia Tarifa y BRT). No informan fecha de vigencia; confirma con la RMTC.';
+  }
 }

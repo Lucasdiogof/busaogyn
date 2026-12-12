@@ -31,6 +31,8 @@ enum PointTripStatus {
 /// Critérios de comparação, todos mensuráveis com os dados existentes.
 /// Não há "mais rápida": sem estimativa de duração confiável, ela não existe.
 enum PlanCriterion {
+  /// Confiança, baldeações, caminhada e distância, nessa ordem.
+  recommended,
   fewestTransfers,
   leastWalk,
   shortestDistance,
@@ -68,7 +70,8 @@ class PointTripOption {
     PlanCriterion.fewestTransfers => transfers,
     PlanCriterion.leastWalk => walkM,
     PlanCriterion.shortestDistance => totalM,
-    PlanCriterion.mostReliable => trip.reliability.index,
+    PlanCriterion.mostReliable ||
+    PlanCriterion.recommended => trip.reliability.index,
   };
 
   static int compare(PointTripOption a, PointTripOption b, PlanCriterion by) {
@@ -87,7 +90,7 @@ class PointTripOption {
         a.totalM.compareTo(b.totalM),
         a.transfers.compareTo(b.transfers),
       ],
-      PlanCriterion.mostReliable => [
+      PlanCriterion.mostReliable || PlanCriterion.recommended => [
         a.trip.reliability.index.compareTo(b.trip.reliability.index),
         a.transfers.compareTo(b.transfers),
         a.walkM.compareTo(b.walkM),
@@ -126,7 +129,7 @@ class PointTripPlan {
   /// rotulados quando a alternativa realmente vence e há mais de uma opção.
   Set<PlanCriterion> winners(PointTripOption option) => {
     if (options.length > 1)
-      for (final c in PlanCriterion.values)
+      for (final c in PlanCriterion.values.skip(1))
         if (option.metric(c) == options.map((o) => o.metric(c)).reduce(_min) &&
             options.any((o) => o.metric(c) != option.metric(c)))
           c,
