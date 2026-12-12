@@ -151,3 +151,7 @@ Acompanhamento:
 8. Acompanhar um ônibus: o cartão explica que o rastro é só o passado e que a
    rota à frente não é informada; nenhuma linha futura aparece no mapa.
 9. Trocar de ônibus e de ponto: nada do ônibus anterior fica na tela.
+
+## Checkpoint 2026-12-12 — onboarding e planejador
+
+Branch `feat/onboarding-planner` (a partir da `main` local, que recebeu `feat/ux-redesign` em `b6059b3`; `main` não foi enviada). Feito: onboarding, módulo de tarifas, planejamento por ponto/localização, ordenação por critérios, arquitetura de duração (indisponível). Detalhes e pendências em `docs/BUSAOGYN_2_0_ONBOARDING_E_PLANEJADOR.md`. Stash local `busaogyn-preexisting-analysis_options` é redundante (exclusões já na `main`). Worktree `_worktrees/busaogyn-homeshell` intocado.
