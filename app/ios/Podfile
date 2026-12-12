@@ -1,5 +1,5 @@
 # Mesmo deployment target do projeto Xcode (IPHONEOS_DEPLOYMENT_TARGET).
-platform :ios, '15.0'
+platform :ios, '15.5'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -41,7 +41,7 @@ post_install do |installer|
     flutter_additional_ios_build_settings(target)
     # Pods que declaram iOS 12/13 quebram no Xcode atual (minimo 15.0).
     target.build_configurations.each do |config|
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
     end
   end
 end
