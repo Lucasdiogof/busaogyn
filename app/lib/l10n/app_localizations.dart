@@ -148,12 +148,6 @@ abstract class AppLocalizations {
   /// **'Fechar ajustes'**
   String get settingsClose;
 
-  /// No description provided for @comingSoon.
-  ///
-  /// In pt, this message translates to:
-  /// **'Em breve'**
-  String get comingSoon;
-
   /// No description provided for @loading.
   ///
   /// In pt, this message translates to:
@@ -307,7 +301,7 @@ abstract class AppLocalizations {
   /// No description provided for @linesCount.
   ///
   /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 linha} other{{count} linhas}}'**
+  /// **'{count, plural, =0{0 linhas} =1{1 linha} other{{count} linhas}}'**
   String linesCount(int count);
 
   /// No description provided for @savedStopsNone.
@@ -319,7 +313,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedStopsCount.
   ///
   /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 ponto salvo} other{{count} pontos salvos}}'**
+  /// **'{count, plural, =0{0 pontos salvos} =1{1 ponto salvo} other{{count} pontos salvos}}'**
   String savedStopsCount(int count);
 
   /// No description provided for @queryingArrivals.
@@ -391,7 +385,7 @@ abstract class AppLocalizations {
   /// No description provided for @minutesLong.
   ///
   /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 minuto} other{{count} minutos}}'**
+  /// **'{count, plural, =0{0 minutos} =1{1 minuto} other{{count} minutos}}'**
   String minutesLong(int count);
 
   /// No description provided for @punctualityOnTime.
@@ -1040,6 +1034,12 @@ abstract class AppLocalizations {
   /// **'Posição informada pela RMTC, consultada a cada 15 s. Direção baseada no deslocamento observado; o rastro mostra só por onde o ônibus já passou. A fonte não informa o trajeto à frente nem a ordem dos próximos pontos, então o mapa não mostra percurso futuro.'**
   String get trackingFootnote;
 
+  /// No description provided for @trackingFootnoteOfficialRoute.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posição informada pela RMTC, consultada a cada 15 s. O rastro mostra por onde o ônibus já passou; o trecho à frente vem do trajeto oficial e é estimado, sem previsão de horário por ponto.'**
+  String get trackingFootnoteOfficialRoute;
+
   /// No description provided for @noticeEtaStillAvailable.
   ///
   /// In pt, this message translates to:
@@ -1241,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapOthers.
   ///
   /// In pt, this message translates to:
-  /// **'{count, plural, =1{Mais 1 ônibus em tempo real a caminho do ponto} other{Mais {count} ônibus em tempo real a caminho do ponto}}'**
+  /// **'{count, plural, =0{Mais 0 ônibus em tempo real a caminho do ponto} =1{Mais 1 ônibus em tempo real a caminho do ponto} other{Mais {count} ônibus em tempo real a caminho do ponto}}'**
   String mapOthers(int count);
 
   /// No description provided for @favoriteStopAdd.
@@ -1442,18 +1442,6 @@ abstract class AppLocalizations {
   /// **'Linha {route}, {minutes}, {quality}'**
   String lineSemantics(String route, String minutes, String quality);
 
-  /// No description provided for @linesSoonTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'As linhas estarão disponíveis em breve.'**
-  String get linesSoonTitle;
-
-  /// No description provided for @linesSoonBody.
-  ///
-  /// In pt, this message translates to:
-  /// **'Por enquanto, consulte as chegadas pelo código do ponto.'**
-  String get linesSoonBody;
-
   /// No description provided for @seenLinesSection.
   ///
   /// In pt, this message translates to:
@@ -1553,7 +1541,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBusDataBody.
   ///
   /// In pt, this message translates to:
-  /// **'RMTC, via API BusãoGyn. Posições e previsões em tempo real dependem do GPS informado pela fonte.'**
+  /// **'App independente, sem vínculo com a RMTC, a CMTC ou a Prefeitura. Dados da RMTC via API BusãoGyn; posições e previsões em tempo real dependem do GPS informado pela fonte.'**
   String get settingsBusDataBody;
 
   /// No description provided for @settingsMap.
@@ -1591,6 +1579,1313 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Bibliotecas e fontes usadas pelo app.'**
   String get settingsLicensesBody;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsPrivacyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que o app faz com dados.'**
+  String get settingsPrivacyBody;
+
+  /// No description provided for @privacySummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'• Sem conta, login ou cadastro.\n• O app não pede a sua localização e não acessa contatos, fotos, câmera nem microfone.\n• Sem publicidade, análise de uso, relatório de falhas ou rastreamento.\n• Favoritos, recentes e o tema ficam só neste aparelho.\n• Para mostrar chegadas e posições, o código do ponto e o número do ônibus vão para a API do BusãoGyn (Cloudflare), que consulta a RMTC. O mapa vem do OpenFreeMap. Como em qualquer acesso à internet, esses serviços recebem dados técnicos da conexão, como o IP.\n• Compartilhar abre a opção do sistema com o texto que você vê; nada é enviado sem a sua ação.'**
+  String get privacySummary;
+
+  /// No description provided for @privacyFullPolicy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Política completa:'**
+  String get privacyFullPolicy;
+
+  /// No description provided for @privacyCopyLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar link'**
+  String get privacyCopyLink;
+
+  /// No description provided for @privacyLinkCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link copiado.'**
+  String get privacyLinkCopied;
+
+  /// No description provided for @privacyClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get privacyClose;
+
+  /// No description provided for @catalogSearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código, rua, bairro ou cidade'**
+  String get catalogSearchHint;
+
+  /// No description provided for @catalogResultsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pontos no cadastro'**
+  String get catalogResultsTitle;
+
+  /// No description provided for @catalogResultsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhum ponto} =1{1 ponto} other{{count} pontos}}'**
+  String catalogResultsCount(int count);
+
+  /// No description provided for @catalogResultsMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrando {shown} de {total}. Refine a busca para ver outros.'**
+  String catalogResultsMore(int shown, int total);
+
+  /// No description provided for @catalogNoResultsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum ponto encontrado'**
+  String get catalogNoResultsTitle;
+
+  /// No description provided for @catalogNoResultsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira a grafia ou use o código impresso no ponto.'**
+  String get catalogNoResultsBody;
+
+  /// No description provided for @catalogSearchCodeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em um ponto para ver o endereço e as linhas, ou envie o código para consultar as chegadas.'**
+  String get catalogSearchCodeHint;
+
+  /// No description provided for @catalogOpenStop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto {code}, {place}. Ver detalhes'**
+  String catalogOpenStop(String code, String place);
+
+  /// No description provided for @catalogStopNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este código não está no cadastro oficial. A consulta de chegadas pode funcionar mesmo assim.'**
+  String get catalogStopNotFound;
+
+  /// No description provided for @catalogStopLinesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linhas que atendem este ponto'**
+  String get catalogStopLinesTitle;
+
+  /// No description provided for @catalogStopLinesNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastro oficial: mostra as linhas do ponto, não ônibus a caminho. Chegadas em tempo real ou programadas aparecem na consulta de chegadas.'**
+  String get catalogStopLinesNote;
+
+  /// No description provided for @catalogNoLinesListed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma linha associada a este ponto no cadastro.'**
+  String get catalogNoLinesListed;
+
+  /// No description provided for @catalogSeeArrivals.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver chegadas'**
+  String get catalogSeeArrivals;
+
+  /// No description provided for @catalogSourceNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastro oficial CMTC · referência {reference} · disponível offline'**
+  String catalogSourceNote(String reference);
+
+  /// No description provided for @catalogDevBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados de desenvolvimento, não publicados'**
+  String get catalogDevBadge;
+
+  /// No description provided for @catalogStation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estação sem endereço no cadastro'**
+  String get catalogStation;
+
+  /// No description provided for @catalogStopTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto {code}'**
+  String catalogStopTitle(String code);
+
+  /// No description provided for @catalogPreviewClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar à busca'**
+  String get catalogPreviewClose;
+
+  /// No description provided for @catalogAddress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço'**
+  String get catalogAddress;
+
+  /// No description provided for @catalogDistrict.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bairro'**
+  String get catalogDistrict;
+
+  /// No description provided for @catalogCity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Município'**
+  String get catalogCity;
+
+  /// No description provided for @catalogLinesHeaderSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} linhas no cadastro oficial'**
+  String catalogLinesHeaderSubtitle(int count);
+
+  /// No description provided for @catalogLinesSearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Número ou nome da linha'**
+  String get catalogLinesSearchHint;
+
+  /// No description provided for @catalogLinesNoResults.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma linha encontrada.'**
+  String get catalogLinesNoResults;
+
+  /// No description provided for @catalogLinesAllTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linhas'**
+  String get catalogLinesAllTitle;
+
+  /// No description provided for @catalogShowMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar mais'**
+  String get catalogShowMore;
+
+  /// No description provided for @catalogLineVariants.
+  ///
+  /// In pt, this message translates to:
+  /// **'Variantes'**
+  String get catalogLineVariants;
+
+  /// No description provided for @catalogLineStops.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pontos cadastrados ({count})'**
+  String catalogLineStops(int count);
+
+  /// No description provided for @catalogLineStopsNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pontos associados à linha no cadastro, sem ordem de percurso nem sentido.'**
+  String get catalogLineStopsNote;
+
+  /// No description provided for @catalogLineStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Situação'**
+  String get catalogLineStatus;
+
+  /// No description provided for @catalogLineType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo'**
+  String get catalogLineType;
+
+  /// No description provided for @catalogLineCities.
+  ///
+  /// In pt, this message translates to:
+  /// **'Municípios'**
+  String get catalogLineCities;
+
+  /// No description provided for @catalogLineOrigin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Origem'**
+  String get catalogLineOrigin;
+
+  /// No description provided for @catalogLineDestination.
+  ///
+  /// In pt, this message translates to:
+  /// **'Destino'**
+  String get catalogLineDestination;
+
+  /// No description provided for @catalogValidFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vigência desde {date}'**
+  String catalogValidFrom(String date);
+
+  /// No description provided for @catalogBackToLines.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar às linhas'**
+  String get catalogBackToLines;
+
+  /// No description provided for @catalogOpenLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha {line}, {name}. Ver detalhes'**
+  String catalogOpenLine(String line, String name);
+
+  /// No description provided for @catalogLineNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha não encontrada no cadastro.'**
+  String get catalogLineNotFound;
+
+  /// No description provided for @catalogVariantCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Sem variantes} =1{1 variante} other{{count} variantes}}'**
+  String catalogVariantCount(int count);
+
+  /// No description provided for @settingsCatalog.
+  ///
+  /// In pt, this message translates to:
+  /// **'Catálogo oficial (desenvolvimento)'**
+  String get settingsCatalog;
+
+  /// No description provided for @settingsCatalogBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão {version} · referência {reference} · redistribuição: {license}. Ligado só neste build de desenvolvimento.'**
+  String settingsCatalogBody(String license, String reference, String version);
+
+  /// No description provided for @catalogIntroTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Busque um ponto'**
+  String get catalogIntroTitle;
+
+  /// No description provided for @catalogIntroBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo código da placa, pela rua, pelo bairro ou pela cidade. Depois veja as próximas chegadas e acompanhe o ônibus no mapa.'**
+  String get catalogIntroBody;
+
+  /// No description provided for @catalogDirectionOutbound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ida'**
+  String get catalogDirectionOutbound;
+
+  /// No description provided for @catalogDirectionInbound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Volta'**
+  String get catalogDirectionInbound;
+
+  /// No description provided for @catalogDirectionUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trajeto'**
+  String get catalogDirectionUnknown;
+
+  /// No description provided for @catalogRouteOnMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'No mapa: {variant} · {direction}'**
+  String catalogRouteOnMap(String direction, String variant);
+
+  /// No description provided for @catalogClearRoute.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar trajeto'**
+  String get catalogClearRoute;
+
+  /// No description provided for @catalogShowRouteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em Ida ou Volta para ver o trajeto oficial no mapa.'**
+  String get catalogShowRouteHint;
+
+  /// No description provided for @catalogRouteLegend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ida: âmbar contínua · Volta: tracejada · Outros trajetos da linha: cinza · Anéis: pontos cadastrados da linha, sem ordem de parada.'**
+  String get catalogRouteLegend;
+
+  /// No description provided for @catalogKmzOnlyShapes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trajetos do KMZ sem variante no cadastro'**
+  String get catalogKmzOnlyShapes;
+
+  /// No description provided for @catalogShowRouteSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar no mapa o trajeto {variant}, {direction}'**
+  String catalogShowRouteSemantics(String direction, String variant);
+
+  /// No description provided for @catalogMapHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque num ponto do mapa para ver endereço e linhas.'**
+  String get catalogMapHint;
+
+  /// No description provided for @trackMatchTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trajeto oficial (experimental)'**
+  String get trackMatchTitle;
+
+  /// No description provided for @trackMatchConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Associado a {variant} · {direction}. No mapa, o percurso oficial aparece em cinza e o trecho à frente, estimado, em âmbar tracejado. Sem previsão de horário.'**
+  String trackMatchConfirmed(String direction, String variant);
+
+  /// No description provided for @trackMatchPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Variante {variant} identificada. Aguardando o ônibus andar para confirmar o sentido; nenhum trajeto é desenhado ainda.'**
+  String trackMatchPending(String variant);
+
+  /// No description provided for @trackMatchAmbiguous.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem associação segura a um trajeto oficial: {reason}. O mapa mostra só a posição e o rastro observado.'**
+  String trackMatchAmbiguous(String reason);
+
+  /// No description provided for @trackMatchNoShapes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta linha não tem trajeto oficial no catálogo.'**
+  String get trackMatchNoShapes;
+
+  /// No description provided for @trackMatchNoPosition.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem posição atual do ônibus: nenhum trajeto é desenhado.'**
+  String get trackMatchNoPosition;
+
+  /// No description provided for @trackReasonRouteNameMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'a fonte não informou o itinerário'**
+  String get trackReasonRouteNameMissing;
+
+  /// No description provided for @trackReasonRouteNameNoMatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'o itinerário informado não está no cadastro'**
+  String get trackReasonRouteNameNoMatch;
+
+  /// No description provided for @trackReasonRouteNameSeveral.
+  ///
+  /// In pt, this message translates to:
+  /// **'mais de uma variante tem esse itinerário'**
+  String get trackReasonRouteNameSeveral;
+
+  /// No description provided for @trackReasonDirectionUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'o destino não indica o sentido'**
+  String get trackReasonDirectionUnknown;
+
+  /// No description provided for @trackReasonShapeMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'não há trajeto oficial único para esse sentido'**
+  String get trackReasonShapeMissing;
+
+  /// No description provided for @trackReasonOffRoute.
+  ///
+  /// In pt, this message translates to:
+  /// **'o ônibus está fora do trajeto cadastrado'**
+  String get trackReasonOffRoute;
+
+  /// No description provided for @trackReasonMovingBackwards.
+  ///
+  /// In pt, this message translates to:
+  /// **'o deslocamento observado contraria o trajeto'**
+  String get trackReasonMovingBackwards;
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários programados'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleDayWeekday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dias úteis'**
+  String get scheduleDayWeekday;
+
+  /// No description provided for @scheduleDaySaturday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sábado'**
+  String get scheduleDaySaturday;
+
+  /// No description provided for @scheduleDaySunday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Domingo e feriado'**
+  String get scheduleDaySunday;
+
+  /// No description provided for @scheduleAllCodes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get scheduleAllCodes;
+
+  /// No description provided for @scheduleNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem quadro de horários para esta linha.'**
+  String get scheduleNone;
+
+  /// No description provided for @scheduleInsufficient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quadro indisponível: dados inconsistentes ou insuficientes na planilha.'**
+  String get scheduleInsufficient;
+
+  /// No description provided for @scheduleRecent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Referência de {date} · vigência não confirmada pela CMTC. Confira antes de sair.'**
+  String scheduleRecent(String date);
+
+  /// No description provided for @scheduleConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vigência confirmada · referência de {date}.'**
+  String scheduleConfirmed(String date);
+
+  /// No description provided for @scheduleOld.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quadro de referência antiga ({date}). Pode não estar mais em vigor.'**
+  String scheduleOld(String date);
+
+  /// No description provided for @scheduleShowOld.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver mesmo assim'**
+  String get scheduleShowOld;
+
+  /// No description provided for @scheduleSource.
+  ///
+  /// In pt, this message translates to:
+  /// **'Planilha: {source} · OSO {oso}'**
+  String scheduleSource(String oso, String source);
+
+  /// No description provided for @scheduleDepartureNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários de partida, não de passagem nos pontos. A planilha não informa sentido nem local de partida. Não são previsões em tempo real.'**
+  String get scheduleDepartureNote;
+
+  /// No description provided for @scheduleEmptyDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem partidas programadas neste dia.'**
+  String get scheduleEmptyDay;
+
+  /// No description provided for @scheduleCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhuma partida} =1{1 partida} other{{count} partidas}}'**
+  String scheduleCount(int count);
+
+  /// No description provided for @scheduleLegendNextDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'+1: depois da meia-noite'**
+  String get scheduleLegendNextDay;
+
+  /// No description provided for @scheduleLegendHalf.
+  ///
+  /// In pt, this message translates to:
+  /// **'MI: meia viagem, início no retorno · MF: meia viagem, fim no retorno'**
+  String get scheduleLegendHalf;
+
+  /// No description provided for @scheduleLegendRepeated.
+  ///
+  /// In pt, this message translates to:
+  /// **'×2: repetido na planilha'**
+  String get scheduleLegendRepeated;
+
+  /// No description provided for @scheduleCodeUnregistered.
+  ///
+  /// In pt, this message translates to:
+  /// **'{code} (sem cadastro)'**
+  String scheduleCodeUnregistered(String code);
+
+  /// No description provided for @sequenceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Paradas estimadas · {direction} ({count})'**
+  String sequenceTitle(int count, String direction);
+
+  /// No description provided for @sequenceEstimatedNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem estimada pelo trajeto oficial. Não é a sequência oficial da CMTC.'**
+  String get sequenceEstimatedNote;
+
+  /// No description provided for @sequenceUncertain.
+  ///
+  /// In pt, this message translates to:
+  /// **'posição incerta'**
+  String get sequenceUncertain;
+
+  /// No description provided for @sequenceRepeated.
+  ///
+  /// In pt, this message translates to:
+  /// **'passa de novo'**
+  String get sequenceRepeated;
+
+  /// No description provided for @sequencePartialTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pontos perto deste trajeto ({count})'**
+  String sequencePartialTitle(int count);
+
+  /// No description provided for @sequencePartialNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem confiança suficiente para ordenar as paradas: lista sem ordem de percurso.'**
+  String get sequencePartialNote;
+
+  /// No description provided for @sequenceNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum ponto do cadastro associado a este trajeto.'**
+  String get sequenceNone;
+
+  /// No description provided for @sequenceAmbiguous.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhum ponto ficou de fora por ambiguidade.} =1{1 ponto ficou de fora por ambiguidade.} other{{count} pontos ficaram de fora por ambiguidade.}}'**
+  String sequenceAmbiguous(int count);
+
+  /// No description provided for @sequenceShowAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar todas ({count})'**
+  String sequenceShowAll(int count);
+
+  /// No description provided for @itineraryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'No itinerário (estimado)'**
+  String get itineraryTitle;
+
+  /// No description provided for @itineraryRow.
+  ///
+  /// In pt, this message translates to:
+  /// **'{variant} · {direction} — parada {position} de {total}'**
+  String itineraryRow(
+    String direction,
+    int position,
+    int total,
+    String variant,
+  );
+
+  /// No description provided for @itineraryNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posição estimada pelo trajeto oficial; sem horário de passagem.'**
+  String get itineraryNote;
+
+  /// No description provided for @nextStopsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximos pontos (estimado)'**
+  String get nextStopsTitle;
+
+  /// No description provided for @nextStopLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo'**
+  String get nextStopLabel;
+
+  /// No description provided for @nextStopsUncertain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo ponto incerto: lista em ordem estimada.'**
+  String get nextStopsUncertain;
+
+  /// No description provided for @nextStopsRemaining.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhum ponto até o fim do trajeto} =1{1 ponto até o fim do trajeto} other{{count} pontos até o fim do trajeto}}'**
+  String nextStopsRemaining(int count);
+
+  /// No description provided for @nextStopsNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo trajeto oficial e a posição real. Sem previsão de chegada por ponto.'**
+  String get nextStopsNote;
+
+  /// No description provided for @nextStopsUnreliable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem sequência confiável de paradas para este trajeto: só o acompanhamento no mapa.'**
+  String get nextStopsUnreliable;
+
+  /// No description provided for @nextStopsEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ônibus no fim do trajeto.'**
+  String get nextStopsEnd;
+
+  /// No description provided for @trackReasonGpsJump.
+  ///
+  /// In pt, this message translates to:
+  /// **'a posição saltou ao longo do trajeto'**
+  String get trackReasonGpsJump;
+
+  /// No description provided for @trackReasonRepeatedSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'o trajeto passa duas vezes por este trecho'**
+  String get trackReasonRepeatedSection;
+
+  /// No description provided for @plannerOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Planejar viagem'**
+  String get plannerOpen;
+
+  /// No description provided for @plannerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Planejar viagem'**
+  String get plannerTitle;
+
+  /// No description provided for @plannerIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'De ponto a ponto, com até duas baldeações. Funciona sem internet: usa só o catálogo do aparelho.'**
+  String get plannerIntro;
+
+  /// No description provided for @plannerOrigin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Origem'**
+  String get plannerOrigin;
+
+  /// No description provided for @plannerDestination.
+  ///
+  /// In pt, this message translates to:
+  /// **'Destino'**
+  String get plannerDestination;
+
+  /// No description provided for @plannerSearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código, rua, bairro ou cidade'**
+  String get plannerSearchHint;
+
+  /// No description provided for @plannerPickOnMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher no mapa'**
+  String get plannerPickOnMap;
+
+  /// No description provided for @plannerPicking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque num ponto no mapa para definir: {field}.'**
+  String plannerPicking(String field);
+
+  /// No description provided for @plannerSwap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inverter origem e destino'**
+  String get plannerSwap;
+
+  /// No description provided for @plannerSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar viagens'**
+  String get plannerSearch;
+
+  /// No description provided for @plannerClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar planejador'**
+  String get plannerClose;
+
+  /// No description provided for @plannerNotCovered.
+  ///
+  /// In pt, this message translates to:
+  /// **'fora do planejador'**
+  String get plannerNotCovered;
+
+  /// No description provided for @plannerNoResultTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma viagem para mostrar'**
+  String get plannerNoResultTitle;
+
+  /// No description provided for @plannerSameStop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Origem e destino são o mesmo ponto.'**
+  String get plannerSameStop;
+
+  /// No description provided for @plannerUnknownStop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto não encontrado no catálogo.'**
+  String get plannerUnknownStop;
+
+  /// No description provided for @plannerNoCoverageOrigin.
+  ///
+  /// In pt, this message translates to:
+  /// **'A origem ainda não está em nenhum trajeto com ordem de paradas confiável. Tente um ponto próximo.'**
+  String get plannerNoCoverageOrigin;
+
+  /// No description provided for @plannerNoCoverageDestination.
+  ///
+  /// In pt, this message translates to:
+  /// **'O destino ainda não está em nenhum trajeto com ordem de paradas confiável. Tente um ponto próximo.'**
+  String get plannerNoCoverageDestination;
+
+  /// No description provided for @plannerNoRoute.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há viagem com evidência suficiente com até duas baldeações. Isso não quer dizer que não exista ônibus: só que não dá para afirmar com os dados atuais.'**
+  String get plannerNoRoute;
+
+  /// No description provided for @plannerTruncated.
+  ///
+  /// In pt, this message translates to:
+  /// **'A busca parou no limite de processamento; pode haver outras opções.'**
+  String get plannerTruncated;
+
+  /// No description provided for @plannerResultsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhuma alternativa} =1{1 alternativa} other{{count} alternativas}}'**
+  String plannerResultsTitle(int count);
+
+  /// No description provided for @plannerReliable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confiável'**
+  String get plannerReliable;
+
+  /// No description provided for @plannerEstimated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estimada'**
+  String get plannerEstimated;
+
+  /// No description provided for @plannerBuses.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhum ônibus} =1{1 ônibus} other{{count} ônibus}}'**
+  String plannerBuses(int count);
+
+  /// No description provided for @plannerDirect.
+  ///
+  /// In pt, this message translates to:
+  /// **'direto'**
+  String get plannerDirect;
+
+  /// No description provided for @plannerTransfers.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{sem baldeação} =1{1 baldeação} other{{count} baldeações}}'**
+  String plannerTransfers(int count);
+
+  /// No description provided for @plannerBoard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Embarque'**
+  String get plannerBoard;
+
+  /// No description provided for @plannerTransfer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Baldeação'**
+  String get plannerTransfer;
+
+  /// No description provided for @plannerAlight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desembarque'**
+  String get plannerAlight;
+
+  /// No description provided for @plannerLeg.
+  ///
+  /// In pt, this message translates to:
+  /// **'{variant} · {direction} · {stops} paradas · {km} km pelo trajeto'**
+  String plannerLeg(String direction, String km, int stops, String variant);
+
+  /// No description provided for @plannerWalk.
+  ///
+  /// In pt, this message translates to:
+  /// **'a pé, ~{meters} m em linha reta'**
+  String plannerWalk(int meters);
+
+  /// No description provided for @plannerShowOnMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver no mapa'**
+  String get plannerShowOnMap;
+
+  /// No description provided for @plannerOnMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'No mapa'**
+  String get plannerOnMap;
+
+  /// No description provided for @plannerNoTimes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem tempo de viagem nem horário: os quadros não têm vigência confirmada. A ordem das paradas é estimada pelo trajeto oficial; o km é medido nele.'**
+  String get plannerNoTimes;
+
+  /// No description provided for @plannerCautionOrder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordem das paradas não conferida com os logradouros oficiais.'**
+  String get plannerCautionOrder;
+
+  /// No description provided for @plannerCautionUncertain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posição incerta de um ponto de embarque ou desembarque.'**
+  String get plannerCautionUncertain;
+
+  /// No description provided for @plannerCautionRepeated.
+  ///
+  /// In pt, this message translates to:
+  /// **'O ônibus passa mais de uma vez por um dos pontos.'**
+  String get plannerCautionRepeated;
+
+  /// No description provided for @plannerCautionWalk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Baldeação a pé: travessia, calçada e acessibilidade não verificadas.'**
+  String get plannerCautionWalk;
+
+  /// No description provided for @plannerCautionHub.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estação ou terminal: a ligação com a linha é inferida (não há cadastro oficial ponto-linha).'**
+  String get plannerCautionHub;
+
+  /// No description provided for @plannerCautionSameStation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troca de plataforma na mesma estação; qual plataforma atende cada sentido não é informado.'**
+  String get plannerCautionSameStation;
+
+  /// No description provided for @sequenceOrderedNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista incompleta: a ordem foi conferida (logradouros oficiais ou estações do corredor), mas alguns pontos ficaram de fora.'**
+  String get sequenceOrderedNote;
+
+  /// No description provided for @catalogTerminalNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Terminal identificado pelos nomes oficiais das linhas e pelo fim dos trajetos oficiais (inferido). Não tem código para consulta de chegadas.'**
+  String get catalogTerminalNote;
+
+  /// No description provided for @catalogStationNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estação de corredor (pasta oficial do KMZ). As linhas que param aqui são inferidas pelo corredor; veja \"No itinerário\".'**
+  String get catalogStationNote;
+
+  /// No description provided for @catalogTerminalTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'terminal (inferido)'**
+  String get catalogTerminalTag;
+
+  /// No description provided for @dockPlan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Planejar'**
+  String get dockPlan;
+
+  /// No description provided for @dockSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvos'**
+  String get dockSaved;
+
+  /// No description provided for @trackingBarSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acompanhando o ônibus {bus}, {heading}. Toque para abrir.'**
+  String trackingBarSemantics(String bus, String heading);
+
+  /// No description provided for @trackingBarOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir acompanhamento'**
+  String get trackingBarOpen;
+
+  /// No description provided for @trackingBarStale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posição antiga ou sem sinal'**
+  String get trackingBarStale;
+
+  /// No description provided for @sheetShowMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver mapa'**
+  String get sheetShowMap;
+
+  /// No description provided for @sheetShowPanel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar painel'**
+  String get sheetShowPanel;
+
+  /// No description provided for @sheetHandleHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para expandir ou recolher'**
+  String get sheetHandleHint;
+
+  /// No description provided for @plannerClear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar'**
+  String get plannerClear;
+
+  /// No description provided for @plannerHeaderSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'De ponto a ponto · funciona sem internet'**
+  String get plannerHeaderSubtitle;
+
+  /// No description provided for @sheetSummaryStops.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pontos e chegadas'**
+  String get sheetSummaryStops;
+
+  /// No description provided for @sheetSummaryStop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto {code} · {lines}'**
+  String sheetSummaryStop(String code, String lines);
+
+  /// No description provided for @sheetSummaryPlan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Origem e destino'**
+  String get sheetSummaryPlan;
+
+  /// No description provided for @sheetSummaryLines.
+  ///
+  /// In pt, this message translates to:
+  /// **'Catálogo de linhas'**
+  String get sheetSummaryLines;
+
+  /// No description provided for @sheetSummaryLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha {line}'**
+  String sheetSummaryLine(String line);
+
+  /// No description provided for @sheetSummarySaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favoritos e recentes'**
+  String get sheetSummarySaved;
+
+  /// No description provided for @sheetSummaryTracking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acompanhamento do ônibus'**
+  String get sheetSummaryTracking;
+
+  /// No description provided for @nearbyButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perto de mim'**
+  String get nearbyButton;
+
+  /// No description provided for @nearbyLocating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurando sua posição…'**
+  String get nearbyLocating;
+
+  /// No description provided for @nearbyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usa sua localização só agora, no aparelho: ela não é guardada nem enviada.'**
+  String get nearbyHint;
+
+  /// No description provided for @nearbyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perto de você'**
+  String get nearbyTitle;
+
+  /// No description provided for @nearbyRefresh.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar'**
+  String get nearbyRefresh;
+
+  /// No description provided for @nearbyImprecise.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posição aproximada (± {meters} m). Confira no mapa.'**
+  String nearbyImprecise(int meters);
+
+  /// No description provided for @nearbyEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum ponto do cadastro a até 1 km de você.'**
+  String get nearbyEmpty;
+
+  /// No description provided for @nearbyDistance.
+  ///
+  /// In pt, this message translates to:
+  /// **'{meters} m em linha reta'**
+  String nearbyDistance(int meters);
+
+  /// No description provided for @nearbyStraightLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distâncias em linha reta: o caminho a pé pode ser maior.'**
+  String get nearbyStraightLine;
+
+  /// No description provided for @nearbyDenied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem permissão de localização. Você pode buscar o ponto pelo código, rua ou bairro.'**
+  String get nearbyDenied;
+
+  /// No description provided for @nearbyDeniedForever.
+  ///
+  /// In pt, this message translates to:
+  /// **'A localização está bloqueada para o BusãoGyn. Para usar, libere nos ajustes do aparelho.'**
+  String get nearbyDeniedForever;
+
+  /// No description provided for @nearbyServiceOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'A localização do aparelho está desligada.'**
+  String get nearbyServiceOff;
+
+  /// No description provided for @nearbyTimeout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para obter sua posição a tempo. Tente de novo, de preferência em local aberto.'**
+  String get nearbyTimeout;
+
+  /// No description provided for @nearbyUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Localização indisponível neste aparelho ou navegador.'**
+  String get nearbyUnavailable;
+
+  /// No description provided for @nearbyOpenSettings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir ajustes'**
+  String get nearbyOpenSettings;
+
+  /// No description provided for @shareCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Texto copiado para compartilhar.'**
+  String get shareCopied;
+
+  /// No description provided for @shareUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível compartilhar neste aparelho ou navegador.'**
+  String get shareUnavailable;
+
+  /// No description provided for @shareStop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto de ônibus {code}'**
+  String shareStop(String code);
+
+  /// No description provided for @shareFooter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviado pelo BusãoGyn (app independente, não oficial).'**
+  String get shareFooter;
+
+  /// No description provided for @shareLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha {line} — {name}'**
+  String shareLine(String line, String name);
+
+  /// No description provided for @shareCatalogNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados de cadastro; confira horários e itinerário antes de sair.'**
+  String get shareCatalogNote;
+
+  /// No description provided for @shareTripTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Viagem de ônibus (estimativa): {from} → {to}'**
+  String shareTripTitle(String from, String to);
+
+  /// No description provided for @shareTripLeg.
+  ///
+  /// In pt, this message translates to:
+  /// **'{step}. Linha {line}: embarque em {from}, desça em {to}'**
+  String shareTripLeg(int step, String line, String from, String to);
+
+  /// No description provided for @shareTripNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estimativa a partir do cadastro, não é itinerário oficial. Confira antes de sair.'**
+  String get shareTripNote;
+
+  /// No description provided for @shareStopAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar ponto'**
+  String get shareStopAction;
+
+  /// No description provided for @shareLineAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar linha'**
+  String get shareLineAction;
+
+  /// No description provided for @shareTripAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar viagem'**
+  String get shareTripAction;
+
+  /// No description provided for @tripSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar viagem'**
+  String get tripSave;
+
+  /// No description provided for @tripSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Viagem salva'**
+  String get tripSaved;
+
+  /// No description provided for @tripSavedNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Viagem salva em Salvos.'**
+  String get tripSavedNotice;
+
+  /// No description provided for @tripsLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem {count} viagens salvas. Remova uma para salvar outra.'**
+  String tripsLimit(int count);
+
+  /// No description provided for @tripMissingStop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um ponto desta viagem não está no cadastro atual.'**
+  String get tripMissingStop;
+
+  /// No description provided for @savedTripsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Viagens'**
+  String get savedTripsTitle;
+
+  /// No description provided for @tripRenameTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da viagem'**
+  String get tripRenameTitle;
+
+  /// No description provided for @tripRenameSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get tripRenameSave;
+
+  /// No description provided for @tripMenu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opções da viagem'**
+  String get tripMenu;
+
+  /// No description provided for @tripRename.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renomear'**
+  String get tripRename;
+
+  /// No description provided for @tripRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover'**
+  String get tripRemove;
+
+  /// No description provided for @catalogSearchApproximate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada exato: mostrando nomes parecidos (um erro de digitação).'**
+  String get catalogSearchApproximate;
+
+  /// No description provided for @nearbyDeniedBrowser.
+  ///
+  /// In pt, this message translates to:
+  /// **'A localização está bloqueada para este site. Libere nas permissões do navegador.'**
+  String get nearbyDeniedBrowser;
+
+  /// No description provided for @nearbySummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perto de você · {count, plural, =0{nenhum ponto} =1{1 ponto} other{{count} pontos}}'**
+  String nearbySummary(int count);
+
+  /// No description provided for @seenLinesHeader.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linhas dos pontos que você consultou'**
+  String get seenLinesHeader;
+
+  /// No description provided for @seenLinesEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma linha por aqui ainda.'**
+  String get seenLinesEmptyTitle;
+
+  /// No description provided for @seenLinesEmptyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Consulte um ponto: as linhas que passam por ele aparecem aqui, com as próximas chegadas.'**
+  String get seenLinesEmptyBody;
 }
 
 class _AppLocalizationsDelegate

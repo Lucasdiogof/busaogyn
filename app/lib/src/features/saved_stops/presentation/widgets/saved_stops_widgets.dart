@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/busao_tokens.dart';
 import '../../../../core/ui/busao_components.dart';
+import '../../../catalog/presentation/catalog_access.dart';
 import '../../../transit/domain/entities/arrival.dart';
 import '../../../transit/presentation/formatters/transit_labels.dart';
 import '../../domain/saved_stop.dart';
@@ -91,47 +92,74 @@ class LineFavoriteButton extends StatelessWidget {
         final label = favorite
             ? l10n.favoriteLineRemove(routeId, stopCode)
             : l10n.favoriteLineAdd(routeId);
-        return Semantics(
-          button: true,
-          selected: favorite,
-          label: label,
-          excludeSemantics: true,
-          child: Tooltip(
-            message: label,
-            excludeFromSemantics: true,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(Radii.card),
-              onTap: () => _toggle(context),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(width: Space.xs),
-                    Icon(
-                      favorite
-                          ? Icons.star_rounded
-                          : Icons.star_outline_rounded,
-                      size: 20,
-                      color: favorite ? tokens.accentText : tokens.mutedText,
-                    ),
-                    const SizedBox(width: Space.xs),
-                    Flexible(
-                      child: Text(
-                        favorite ? l10n.favoriteLineOn : l10n.favoriteLineOff,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+        return FocusLink(
+          onTap: () => _toggle(context),
+          builder: (_, focus) => Semantics(
+            button: true,
+            selected: favorite,
+            label: label,
+            excludeSemantics: true,
+            // Toque e foco no próprio nó: o excludeSemantics esconde os do
+            // InkWell, e sem eles leitor de tela e Tab no Web não alcançam o botão.
+            onTap: () => _toggle(context),
+            focusable: true,
+            focused: focus.focused,
+            onFocus: focus.request,
+            child: Tooltip(
+              message: label,
+              excludeFromSemantics: true,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(Radii.card),
+                onTap: () => _toggle(context),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(width: Space.xs),
+                      // Feedback ao favoritar: a estrela troca com um leve salto.
+                      AnimatedSwitcher(
+                        duration: motion(
+                          context,
+                          const Duration(milliseconds: 220),
+                        ),
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(
+                              scale: CurvedAnimation(
+                                parent: animation,
+                                curve: Curves.easeOutBack,
+                              ),
+                              child: child,
+                            ),
+                        child: Icon(
+                          favorite
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          key: ValueKey(favorite),
+                          size: 20,
                           color: favorite
                               ? tokens.accentText
                               : tokens.mutedText,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: Space.xs),
-                  ],
+                      const SizedBox(width: Space.xs),
+                      Flexible(
+                        child: Text(
+                          favorite ? l10n.favoriteLineOn : l10n.favoriteLineOff,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: favorite
+                                ? tokens.accentText
+                                : tokens.mutedText,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: Space.xs),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -230,7 +258,12 @@ class _StopTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final named = stop.name != null;
+    // Nome guardado (quando a fonte deu um) ou, com o catálogo oficial
+    // ligado, o endereço do cadastro. Só exibição: nada muda no que foi salvo.
+    final catalogStop = context.catalog?.stop(stop.code);
+    final name = stop.name ?? catalogStop?.address;
+    final place = catalogStop?.place;
+    final named = name != null;
     return Container(
       decoration: BoxDecoration(
         color: tokens.card,
@@ -243,72 +276,88 @@ class _StopTile extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Semantics(
-                  button: true,
-                  label: named
-                      ? l10n.stopOpenArrivalsNamed(stop.code, stop.name!)
-                      : l10n.stopOpenArrivals(stop.code),
-                  excludeSemantics: true,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(Radii.card),
+                child: FocusLink(
+                  onTap: onOpen,
+                  builder: (_, focus) => Semantics(
+                    button: true,
+                    label: named
+                        ? l10n.stopOpenArrivalsNamed(stop.code, name)
+                        : l10n.stopOpenArrivals(stop.code),
+                    excludeSemantics: true,
+                    // Toque e foco no próprio nó: o excludeSemantics esconde os do
+                    // InkWell, e sem eles leitor de tela e Tab no Web não alcançam o botão.
                     onTap: onOpen,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 56),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          Space.sm,
-                          Space.xs,
-                          Space.xs,
-                          Space.xs,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(icon, size: 20, color: tokens.accentText),
-                            const SizedBox(width: Space.sm),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (named)
-                                    Text(
-                                      stop.name!,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        color: tokens.strongText,
-                                      ),
-                                    ),
-                                  Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: '${l10n.stopWord} ',
-                                          style: TextStyle(
-                                            fontWeight: named
-                                                ? FontWeight.w400
-                                                : FontWeight.w600,
-                                            color: named
-                                                ? tokens.mutedText
-                                                : tokens.strongText,
-                                          ),
+                    focusable: true,
+                    focused: focus.focused,
+                    onFocus: focus.request,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(Radii.card),
+                      onTap: onOpen,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 56),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.sm,
+                            Space.xs,
+                            Space.xs,
+                            Space.xs,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(icon, size: 20, color: tokens.accentText),
+                              const SizedBox(width: Space.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (named)
+                                      Text(
+                                        name,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: tokens.strongText,
                                         ),
-                                        TextSpan(
-                                          text: stop.code,
-                                          style: monoStyle(
-                                            TextStyle(
-                                              fontWeight: FontWeight.w700,
+                                      ),
+                                    Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: '${l10n.stopWord} ',
+                                            style: TextStyle(
+                                              fontWeight: named
+                                                  ? FontWeight.w400
+                                                  : FontWeight.w600,
                                               color: named
                                                   ? tokens.mutedText
                                                   : tokens.strongText,
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                          TextSpan(
+                                            text: stop.code,
+                                            style: monoStyle(
+                                              TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                color: named
+                                                    ? tokens.mutedText
+                                                    : tokens.strongText,
+                                              ),
+                                            ),
+                                          ),
+                                          if (place != null)
+                                            TextSpan(
+                                              text: ' · $place',
+                                              style: TextStyle(
+                                                color: tokens.mutedText,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -349,6 +398,7 @@ class _LineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final address = context.catalog?.stop(line.stopCode)?.address;
     return Container(
       decoration: BoxDecoration(
         color: tokens.card,
@@ -361,49 +411,68 @@ class _LineTile extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Semantics(
-                  container: true,
-                  button: true,
-                  label: l10n.lineOpenArrivals(line.routeId, line.stopCode),
-                  excludeSemantics: true,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(Radii.card),
+                child: FocusLink(
+                  onTap: onOpen,
+                  builder: (_, focus) => Semantics(
+                    button: true,
+                    label: address == null
+                        ? l10n.lineOpenArrivals(line.routeId, line.stopCode)
+                        : '${l10n.lineOpenArrivals(line.routeId, line.stopCode)}, $address',
+                    excludeSemantics: true,
+                    // Toque e foco no próprio nó: o excludeSemantics esconde os do
+                    // InkWell, e sem eles leitor de tela e Tab no Web não alcançam o botão.
                     onTap: onOpen,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 56),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          Space.sm,
-                          Space.xs,
-                          Space.xs,
-                          Space.xs,
-                        ),
-                        child: Row(
-                          children: [
-                            RoutePlate(line.routeId),
-                            const SizedBox(width: Space.sm),
-                            Expanded(
-                              child: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: '${l10n.atStopWord} ',
-                                      style: TextStyle(color: tokens.mutedText),
-                                    ),
-                                    TextSpan(
-                                      text: line.stopCode,
-                                      style: monoStyle(
-                                        TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          color: tokens.strongText,
+                    focusable: true,
+                    focused: focus.focused,
+                    onFocus: focus.request,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(Radii.card),
+                      onTap: onOpen,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 56),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.sm,
+                            Space.xs,
+                            Space.xs,
+                            Space.xs,
+                          ),
+                          child: Row(
+                            children: [
+                              RoutePlate(line.routeId),
+                              const SizedBox(width: Space.sm),
+                              Expanded(
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: '${l10n.atStopWord} ',
+                                        style: TextStyle(
+                                          color: tokens.mutedText,
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                      TextSpan(
+                                        text: line.stopCode,
+                                        style: monoStyle(
+                                          TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            color: tokens.strongText,
+                                          ),
+                                        ),
+                                      ),
+                                      if (address != null)
+                                        TextSpan(
+                                          text: ' · $address',
+                                          style: TextStyle(
+                                            color: tokens.mutedText,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -560,8 +629,16 @@ class RecentStopsSection extends StatelessWidget {
     this.excludeCode,
     this.showEmpty = false,
     this.connectionNotice,
+    this.showHint = true,
+    this.hideFavorites = false,
     super.key,
   });
+
+  /// Nota sobre consulta e internet; em Salvos ela já vem dos favoritos.
+  final bool showHint;
+
+  /// Em Salvos, um favorito já aparece na lista de cima: não repete.
+  final bool hideFavorites;
 
   /// Consulta o ponto de novo.
   final ValueChanged<String> onOpen;
@@ -601,7 +678,10 @@ class RecentStopsSection extends StatelessWidget {
       builder: (context, state) {
         final recents = [
           for (final stop in state.recents)
-            if (stop.code != excludeCode) stop,
+            if (stop.code != excludeCode &&
+                !(hideFavorites &&
+                    state.favorites.any((f) => f.code == stop.code)))
+              stop,
         ];
         if (!state.loading && recents.isEmpty && !showEmpty) {
           return const SizedBox.shrink();
@@ -654,7 +734,7 @@ class RecentStopsSection extends StatelessWidget {
                 ),
                 const SizedBox(height: Space.xs),
               ],
-              FootNote(child: Text(l10n.offlineHint)),
+              if (showHint) FootNote(child: Text(l10n.offlineHint)),
             ],
           ],
         );
@@ -889,10 +969,7 @@ class FavoriteArrivalsRefresh extends StatelessWidget {
                     force: true,
                   ),
             icon: state.refreshing
-                ? const SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const BusaoLoader(size: 16)
                 : const Icon(Icons.refresh_rounded, size: 20),
             label: Text(l10n.refreshArrivals),
           ),
@@ -951,8 +1028,8 @@ class SeenLinesPanel extends StatelessWidget {
             if (seen.isEmpty) {
               return MessageView(
                 icon: Icons.format_list_bulleted_rounded,
-                title: l10n.linesSoonTitle,
-                body: l10n.linesSoonBody,
+                title: l10n.seenLinesEmptyTitle,
+                body: l10n.seenLinesEmptyBody,
                 action: FilledButton.icon(
                   onPressed: onSearchStop,
                   icon: const Icon(Icons.location_on_outlined, size: 20),
@@ -1013,35 +1090,44 @@ class _SeenLineTile extends StatelessWidget {
         : (stops.length > 3
               ? l10n.seenAtStopsMore(stops.take(3).join(', '), stops.length - 3)
               : l10n.seenAtStops(stops.take(3).join(', ')));
-    return Semantics(
-      button: true,
-      label: l10n.seenLineSemantics(routeId, label, stops.first),
-      excludeSemantics: true,
-      child: Container(
-        decoration: BoxDecoration(
-          color: tokens.card,
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: tokens.hairline),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(Radii.card),
-          onTap: () => onOpen(stops.first),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.all(Space.sm),
-              child: Row(
-                children: [
-                  RoutePlate(routeId),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: TextStyle(color: tokens.mutedText),
+    return FocusLink(
+      onTap: () => onOpen(stops.first),
+      builder: (_, focus) => Semantics(
+        button: true,
+        label: l10n.seenLineSemantics(routeId, label, stops.first),
+        excludeSemantics: true,
+        // Toque e foco no próprio nó: o excludeSemantics esconde os do
+        // InkWell, e sem eles leitor de tela e Tab no Web não alcançam o botão.
+        onTap: () => onOpen(stops.first),
+        focusable: true,
+        focused: focus.focused,
+        onFocus: focus.request,
+        child: Container(
+          decoration: BoxDecoration(
+            color: tokens.card,
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: tokens.hairline),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(Radii.card),
+            onTap: () => onOpen(stops.first),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.all(Space.sm),
+                child: Row(
+                  children: [
+                    RoutePlate(routeId),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: TextStyle(color: tokens.mutedText),
+                      ),
                     ),
-                  ),
-                  Icon(Icons.chevron_right_rounded, color: tokens.mutedText),
-                ],
+                    Icon(Icons.chevron_right_rounded, color: tokens.mutedText),
+                  ],
+                ),
               ),
             ),
           ),

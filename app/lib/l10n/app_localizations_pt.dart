@@ -35,9 +35,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsClose => 'Fechar ajustes';
 
   @override
-  String get comingSoon => 'Em breve';
-
-  @override
   String get loading => 'Carregando…';
 
   @override
@@ -127,6 +124,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count linhas',
       one: '1 linha',
+      zero: '0 linhas',
     );
     return '$_temp0';
   }
@@ -141,6 +139,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count pontos salvos',
       one: '1 ponto salvo',
+      zero: '0 pontos salvos',
     );
     return '$_temp0';
   }
@@ -189,6 +188,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count minutos',
       one: '1 minuto',
+      zero: '0 minutos',
     );
     return '$_temp0';
   }
@@ -593,6 +593,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Posição informada pela RMTC, consultada a cada 15 s. Direção baseada no deslocamento observado; o rastro mostra só por onde o ônibus já passou. A fonte não informa o trajeto à frente nem a ordem dos próximos pontos, então o mapa não mostra percurso futuro.';
 
   @override
+  String get trackingFootnoteOfficialRoute =>
+      'Posição informada pela RMTC, consultada a cada 15 s. O rastro mostra por onde o ônibus já passou; o trecho à frente vem do trajeto oficial e é estimado, sem previsão de horário por ponto.';
+
+  @override
   String get noticeEtaStillAvailable =>
       'A previsão de chegada continua disponível.';
 
@@ -718,6 +722,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Mais $count ônibus em tempo real a caminho do ponto',
       one: 'Mais 1 ônibus em tempo real a caminho do ponto',
+      zero: 'Mais 0 ônibus em tempo real a caminho do ponto',
     );
     return '$_temp0';
   }
@@ -855,13 +860,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get linesSoonTitle => 'As linhas estarão disponíveis em breve.';
-
-  @override
-  String get linesSoonBody =>
-      'Por enquanto, consulte as chegadas pelo código do ponto.';
-
-  @override
   String get seenLinesSection => 'Linhas vistas';
 
   @override
@@ -922,7 +920,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsBusDataBody =>
-      'RMTC, via API BusãoGyn. Posições e previsões em tempo real dependem do GPS informado pela fonte.';
+      'App independente, sem vínculo com a RMTC, a CMTC ou a Prefeitura. Dados da RMTC via API BusãoGyn; posições e previsões em tempo real dependem do GPS informado pela fonte.';
 
   @override
   String get settingsMap => 'Mapa';
@@ -943,4 +941,871 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsLicensesBody => 'Bibliotecas e fontes usadas pelo app.';
+
+  @override
+  String get settingsPrivacy => 'Privacidade';
+
+  @override
+  String get settingsPrivacyBody => 'O que o app faz com dados.';
+
+  @override
+  String get privacySummary =>
+      '• Sem conta, login ou cadastro.\n• O app não pede a sua localização e não acessa contatos, fotos, câmera nem microfone.\n• Sem publicidade, análise de uso, relatório de falhas ou rastreamento.\n• Favoritos, recentes e o tema ficam só neste aparelho.\n• Para mostrar chegadas e posições, o código do ponto e o número do ônibus vão para a API do BusãoGyn (Cloudflare), que consulta a RMTC. O mapa vem do OpenFreeMap. Como em qualquer acesso à internet, esses serviços recebem dados técnicos da conexão, como o IP.\n• Compartilhar abre a opção do sistema com o texto que você vê; nada é enviado sem a sua ação.';
+
+  @override
+  String get privacyFullPolicy => 'Política completa:';
+
+  @override
+  String get privacyCopyLink => 'Copiar link';
+
+  @override
+  String get privacyLinkCopied => 'Link copiado.';
+
+  @override
+  String get privacyClose => 'Fechar';
+
+  @override
+  String get catalogSearchHint => 'Código, rua, bairro ou cidade';
+
+  @override
+  String get catalogResultsTitle => 'Pontos no cadastro';
+
+  @override
+  String catalogResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos',
+      one: '1 ponto',
+      zero: 'Nenhum ponto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogResultsMore(int shown, int total) {
+    return 'Mostrando $shown de $total. Refine a busca para ver outros.';
+  }
+
+  @override
+  String get catalogNoResultsTitle => 'Nenhum ponto encontrado';
+
+  @override
+  String get catalogNoResultsBody =>
+      'Confira a grafia ou use o código impresso no ponto.';
+
+  @override
+  String get catalogSearchCodeHint =>
+      'Toque em um ponto para ver o endereço e as linhas, ou envie o código para consultar as chegadas.';
+
+  @override
+  String catalogOpenStop(String code, String place) {
+    return 'Ponto $code, $place. Ver detalhes';
+  }
+
+  @override
+  String get catalogStopNotFound =>
+      'Este código não está no cadastro oficial. A consulta de chegadas pode funcionar mesmo assim.';
+
+  @override
+  String get catalogStopLinesTitle => 'Linhas que atendem este ponto';
+
+  @override
+  String get catalogStopLinesNote =>
+      'Cadastro oficial: mostra as linhas do ponto, não ônibus a caminho. Chegadas em tempo real ou programadas aparecem na consulta de chegadas.';
+
+  @override
+  String get catalogNoLinesListed =>
+      'Nenhuma linha associada a este ponto no cadastro.';
+
+  @override
+  String get catalogSeeArrivals => 'Ver chegadas';
+
+  @override
+  String catalogSourceNote(String reference) {
+    return 'Cadastro oficial CMTC · referência $reference · disponível offline';
+  }
+
+  @override
+  String get catalogDevBadge => 'Dados de desenvolvimento, não publicados';
+
+  @override
+  String get catalogStation => 'Estação sem endereço no cadastro';
+
+  @override
+  String catalogStopTitle(String code) {
+    return 'Ponto $code';
+  }
+
+  @override
+  String get catalogPreviewClose => 'Voltar à busca';
+
+  @override
+  String get catalogAddress => 'Endereço';
+
+  @override
+  String get catalogDistrict => 'Bairro';
+
+  @override
+  String get catalogCity => 'Município';
+
+  @override
+  String catalogLinesHeaderSubtitle(int count) {
+    return '$count linhas no cadastro oficial';
+  }
+
+  @override
+  String get catalogLinesSearchHint => 'Número ou nome da linha';
+
+  @override
+  String get catalogLinesNoResults => 'Nenhuma linha encontrada.';
+
+  @override
+  String get catalogLinesAllTitle => 'Linhas';
+
+  @override
+  String get catalogShowMore => 'Mostrar mais';
+
+  @override
+  String get catalogLineVariants => 'Variantes';
+
+  @override
+  String catalogLineStops(int count) {
+    return 'Pontos cadastrados ($count)';
+  }
+
+  @override
+  String get catalogLineStopsNote =>
+      'Pontos associados à linha no cadastro, sem ordem de percurso nem sentido.';
+
+  @override
+  String get catalogLineStatus => 'Situação';
+
+  @override
+  String get catalogLineType => 'Tipo';
+
+  @override
+  String get catalogLineCities => 'Municípios';
+
+  @override
+  String get catalogLineOrigin => 'Origem';
+
+  @override
+  String get catalogLineDestination => 'Destino';
+
+  @override
+  String catalogValidFrom(String date) {
+    return 'Vigência desde $date';
+  }
+
+  @override
+  String get catalogBackToLines => 'Voltar às linhas';
+
+  @override
+  String catalogOpenLine(String line, String name) {
+    return 'Linha $line, $name. Ver detalhes';
+  }
+
+  @override
+  String get catalogLineNotFound => 'Linha não encontrada no cadastro.';
+
+  @override
+  String catalogVariantCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variantes',
+      one: '1 variante',
+      zero: 'Sem variantes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsCatalog => 'Catálogo oficial (desenvolvimento)';
+
+  @override
+  String settingsCatalogBody(String license, String reference, String version) {
+    return 'Versão $version · referência $reference · redistribuição: $license. Ligado só neste build de desenvolvimento.';
+  }
+
+  @override
+  String get catalogIntroTitle => 'Busque um ponto';
+
+  @override
+  String get catalogIntroBody =>
+      'Pelo código da placa, pela rua, pelo bairro ou pela cidade. Depois veja as próximas chegadas e acompanhe o ônibus no mapa.';
+
+  @override
+  String get catalogDirectionOutbound => 'Ida';
+
+  @override
+  String get catalogDirectionInbound => 'Volta';
+
+  @override
+  String get catalogDirectionUnknown => 'Trajeto';
+
+  @override
+  String catalogRouteOnMap(String direction, String variant) {
+    return 'No mapa: $variant · $direction';
+  }
+
+  @override
+  String get catalogClearRoute => 'Limpar trajeto';
+
+  @override
+  String get catalogShowRouteHint =>
+      'Toque em Ida ou Volta para ver o trajeto oficial no mapa.';
+
+  @override
+  String get catalogRouteLegend =>
+      'Ida: âmbar contínua · Volta: tracejada · Outros trajetos da linha: cinza · Anéis: pontos cadastrados da linha, sem ordem de parada.';
+
+  @override
+  String get catalogKmzOnlyShapes => 'Trajetos do KMZ sem variante no cadastro';
+
+  @override
+  String catalogShowRouteSemantics(String direction, String variant) {
+    return 'Mostrar no mapa o trajeto $variant, $direction';
+  }
+
+  @override
+  String get catalogMapHint =>
+      'Toque num ponto do mapa para ver endereço e linhas.';
+
+  @override
+  String get trackMatchTitle => 'Trajeto oficial (experimental)';
+
+  @override
+  String trackMatchConfirmed(String direction, String variant) {
+    return 'Associado a $variant · $direction. No mapa, o percurso oficial aparece em cinza e o trecho à frente, estimado, em âmbar tracejado. Sem previsão de horário.';
+  }
+
+  @override
+  String trackMatchPending(String variant) {
+    return 'Variante $variant identificada. Aguardando o ônibus andar para confirmar o sentido; nenhum trajeto é desenhado ainda.';
+  }
+
+  @override
+  String trackMatchAmbiguous(String reason) {
+    return 'Sem associação segura a um trajeto oficial: $reason. O mapa mostra só a posição e o rastro observado.';
+  }
+
+  @override
+  String get trackMatchNoShapes =>
+      'Esta linha não tem trajeto oficial no catálogo.';
+
+  @override
+  String get trackMatchNoPosition =>
+      'Sem posição atual do ônibus: nenhum trajeto é desenhado.';
+
+  @override
+  String get trackReasonRouteNameMissing => 'a fonte não informou o itinerário';
+
+  @override
+  String get trackReasonRouteNameNoMatch =>
+      'o itinerário informado não está no cadastro';
+
+  @override
+  String get trackReasonRouteNameSeveral =>
+      'mais de uma variante tem esse itinerário';
+
+  @override
+  String get trackReasonDirectionUnknown => 'o destino não indica o sentido';
+
+  @override
+  String get trackReasonShapeMissing =>
+      'não há trajeto oficial único para esse sentido';
+
+  @override
+  String get trackReasonOffRoute => 'o ônibus está fora do trajeto cadastrado';
+
+  @override
+  String get trackReasonMovingBackwards =>
+      'o deslocamento observado contraria o trajeto';
+
+  @override
+  String get scheduleTitle => 'Horários programados';
+
+  @override
+  String get scheduleDayWeekday => 'Dias úteis';
+
+  @override
+  String get scheduleDaySaturday => 'Sábado';
+
+  @override
+  String get scheduleDaySunday => 'Domingo e feriado';
+
+  @override
+  String get scheduleAllCodes => 'Todas';
+
+  @override
+  String get scheduleNone => 'Sem quadro de horários para esta linha.';
+
+  @override
+  String get scheduleInsufficient =>
+      'Quadro indisponível: dados inconsistentes ou insuficientes na planilha.';
+
+  @override
+  String scheduleRecent(String date) {
+    return 'Referência de $date · vigência não confirmada pela CMTC. Confira antes de sair.';
+  }
+
+  @override
+  String scheduleConfirmed(String date) {
+    return 'Vigência confirmada · referência de $date.';
+  }
+
+  @override
+  String scheduleOld(String date) {
+    return 'Quadro de referência antiga ($date). Pode não estar mais em vigor.';
+  }
+
+  @override
+  String get scheduleShowOld => 'Ver mesmo assim';
+
+  @override
+  String scheduleSource(String oso, String source) {
+    return 'Planilha: $source · OSO $oso';
+  }
+
+  @override
+  String get scheduleDepartureNote =>
+      'Horários de partida, não de passagem nos pontos. A planilha não informa sentido nem local de partida. Não são previsões em tempo real.';
+
+  @override
+  String get scheduleEmptyDay => 'Sem partidas programadas neste dia.';
+
+  @override
+  String scheduleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count partidas',
+      one: '1 partida',
+      zero: 'Nenhuma partida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scheduleLegendNextDay => '+1: depois da meia-noite';
+
+  @override
+  String get scheduleLegendHalf =>
+      'MI: meia viagem, início no retorno · MF: meia viagem, fim no retorno';
+
+  @override
+  String get scheduleLegendRepeated => '×2: repetido na planilha';
+
+  @override
+  String scheduleCodeUnregistered(String code) {
+    return '$code (sem cadastro)';
+  }
+
+  @override
+  String sequenceTitle(int count, String direction) {
+    return 'Paradas estimadas · $direction ($count)';
+  }
+
+  @override
+  String get sequenceEstimatedNote =>
+      'Ordem estimada pelo trajeto oficial. Não é a sequência oficial da CMTC.';
+
+  @override
+  String get sequenceUncertain => 'posição incerta';
+
+  @override
+  String get sequenceRepeated => 'passa de novo';
+
+  @override
+  String sequencePartialTitle(int count) {
+    return 'Pontos perto deste trajeto ($count)';
+  }
+
+  @override
+  String get sequencePartialNote =>
+      'Sem confiança suficiente para ordenar as paradas: lista sem ordem de percurso.';
+
+  @override
+  String get sequenceNone =>
+      'Nenhum ponto do cadastro associado a este trajeto.';
+
+  @override
+  String sequenceAmbiguous(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos ficaram de fora por ambiguidade.',
+      one: '1 ponto ficou de fora por ambiguidade.',
+      zero: 'Nenhum ponto ficou de fora por ambiguidade.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sequenceShowAll(int count) {
+    return 'Mostrar todas ($count)';
+  }
+
+  @override
+  String get itineraryTitle => 'No itinerário (estimado)';
+
+  @override
+  String itineraryRow(
+    String direction,
+    int position,
+    int total,
+    String variant,
+  ) {
+    return '$variant · $direction — parada $position de $total';
+  }
+
+  @override
+  String get itineraryNote =>
+      'Posição estimada pelo trajeto oficial; sem horário de passagem.';
+
+  @override
+  String get nextStopsTitle => 'Próximos pontos (estimado)';
+
+  @override
+  String get nextStopLabel => 'Próximo';
+
+  @override
+  String get nextStopsUncertain =>
+      'Próximo ponto incerto: lista em ordem estimada.';
+
+  @override
+  String nextStopsRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos até o fim do trajeto',
+      one: '1 ponto até o fim do trajeto',
+      zero: 'Nenhum ponto até o fim do trajeto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextStopsNote =>
+      'Pelo trajeto oficial e a posição real. Sem previsão de chegada por ponto.';
+
+  @override
+  String get nextStopsUnreliable =>
+      'Sem sequência confiável de paradas para este trajeto: só o acompanhamento no mapa.';
+
+  @override
+  String get nextStopsEnd => 'Ônibus no fim do trajeto.';
+
+  @override
+  String get trackReasonGpsJump => 'a posição saltou ao longo do trajeto';
+
+  @override
+  String get trackReasonRepeatedSection =>
+      'o trajeto passa duas vezes por este trecho';
+
+  @override
+  String get plannerOpen => 'Planejar viagem';
+
+  @override
+  String get plannerTitle => 'Planejar viagem';
+
+  @override
+  String get plannerIntro =>
+      'De ponto a ponto, com até duas baldeações. Funciona sem internet: usa só o catálogo do aparelho.';
+
+  @override
+  String get plannerOrigin => 'Origem';
+
+  @override
+  String get plannerDestination => 'Destino';
+
+  @override
+  String get plannerSearchHint => 'Código, rua, bairro ou cidade';
+
+  @override
+  String get plannerPickOnMap => 'Escolher no mapa';
+
+  @override
+  String plannerPicking(String field) {
+    return 'Toque num ponto no mapa para definir: $field.';
+  }
+
+  @override
+  String get plannerSwap => 'Inverter origem e destino';
+
+  @override
+  String get plannerSearch => 'Buscar viagens';
+
+  @override
+  String get plannerClose => 'Fechar planejador';
+
+  @override
+  String get plannerNotCovered => 'fora do planejador';
+
+  @override
+  String get plannerNoResultTitle => 'Nenhuma viagem para mostrar';
+
+  @override
+  String get plannerSameStop => 'Origem e destino são o mesmo ponto.';
+
+  @override
+  String get plannerUnknownStop => 'Ponto não encontrado no catálogo.';
+
+  @override
+  String get plannerNoCoverageOrigin =>
+      'A origem ainda não está em nenhum trajeto com ordem de paradas confiável. Tente um ponto próximo.';
+
+  @override
+  String get plannerNoCoverageDestination =>
+      'O destino ainda não está em nenhum trajeto com ordem de paradas confiável. Tente um ponto próximo.';
+
+  @override
+  String get plannerNoRoute =>
+      'Não há viagem com evidência suficiente com até duas baldeações. Isso não quer dizer que não exista ônibus: só que não dá para afirmar com os dados atuais.';
+
+  @override
+  String get plannerTruncated =>
+      'A busca parou no limite de processamento; pode haver outras opções.';
+
+  @override
+  String plannerResultsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alternativas',
+      one: '1 alternativa',
+      zero: 'Nenhuma alternativa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerReliable => 'Confiável';
+
+  @override
+  String get plannerEstimated => 'Estimada';
+
+  @override
+  String plannerBuses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ônibus',
+      one: '1 ônibus',
+      zero: 'Nenhum ônibus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerDirect => 'direto';
+
+  @override
+  String plannerTransfers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baldeações',
+      one: '1 baldeação',
+      zero: 'sem baldeação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerBoard => 'Embarque';
+
+  @override
+  String get plannerTransfer => 'Baldeação';
+
+  @override
+  String get plannerAlight => 'Desembarque';
+
+  @override
+  String plannerLeg(String direction, String km, int stops, String variant) {
+    return '$variant · $direction · $stops paradas · $km km pelo trajeto';
+  }
+
+  @override
+  String plannerWalk(int meters) {
+    return 'a pé, ~$meters m em linha reta';
+  }
+
+  @override
+  String get plannerShowOnMap => 'Ver no mapa';
+
+  @override
+  String get plannerOnMap => 'No mapa';
+
+  @override
+  String get plannerNoTimes =>
+      'Sem tempo de viagem nem horário: os quadros não têm vigência confirmada. A ordem das paradas é estimada pelo trajeto oficial; o km é medido nele.';
+
+  @override
+  String get plannerCautionOrder =>
+      'Ordem das paradas não conferida com os logradouros oficiais.';
+
+  @override
+  String get plannerCautionUncertain =>
+      'Posição incerta de um ponto de embarque ou desembarque.';
+
+  @override
+  String get plannerCautionRepeated =>
+      'O ônibus passa mais de uma vez por um dos pontos.';
+
+  @override
+  String get plannerCautionWalk =>
+      'Baldeação a pé: travessia, calçada e acessibilidade não verificadas.';
+
+  @override
+  String get plannerCautionHub =>
+      'Estação ou terminal: a ligação com a linha é inferida (não há cadastro oficial ponto-linha).';
+
+  @override
+  String get plannerCautionSameStation =>
+      'Troca de plataforma na mesma estação; qual plataforma atende cada sentido não é informado.';
+
+  @override
+  String get sequenceOrderedNote =>
+      'Lista incompleta: a ordem foi conferida (logradouros oficiais ou estações do corredor), mas alguns pontos ficaram de fora.';
+
+  @override
+  String get catalogTerminalNote =>
+      'Terminal identificado pelos nomes oficiais das linhas e pelo fim dos trajetos oficiais (inferido). Não tem código para consulta de chegadas.';
+
+  @override
+  String get catalogStationNote =>
+      'Estação de corredor (pasta oficial do KMZ). As linhas que param aqui são inferidas pelo corredor; veja \"No itinerário\".';
+
+  @override
+  String get catalogTerminalTag => 'terminal (inferido)';
+
+  @override
+  String get dockPlan => 'Planejar';
+
+  @override
+  String get dockSaved => 'Salvos';
+
+  @override
+  String trackingBarSemantics(String bus, String heading) {
+    return 'Acompanhando o ônibus $bus, $heading. Toque para abrir.';
+  }
+
+  @override
+  String get trackingBarOpen => 'Abrir acompanhamento';
+
+  @override
+  String get trackingBarStale => 'Posição antiga ou sem sinal';
+
+  @override
+  String get sheetShowMap => 'Ver mapa';
+
+  @override
+  String get sheetShowPanel => 'Mostrar painel';
+
+  @override
+  String get sheetHandleHint => 'Toque para expandir ou recolher';
+
+  @override
+  String get plannerClear => 'Limpar';
+
+  @override
+  String get plannerHeaderSubtitle =>
+      'De ponto a ponto · funciona sem internet';
+
+  @override
+  String get sheetSummaryStops => 'Pontos e chegadas';
+
+  @override
+  String sheetSummaryStop(String code, String lines) {
+    return 'Ponto $code · $lines';
+  }
+
+  @override
+  String get sheetSummaryPlan => 'Origem e destino';
+
+  @override
+  String get sheetSummaryLines => 'Catálogo de linhas';
+
+  @override
+  String sheetSummaryLine(String line) {
+    return 'Linha $line';
+  }
+
+  @override
+  String get sheetSummarySaved => 'Favoritos e recentes';
+
+  @override
+  String get sheetSummaryTracking => 'Acompanhamento do ônibus';
+
+  @override
+  String get nearbyButton => 'Perto de mim';
+
+  @override
+  String get nearbyLocating => 'Procurando sua posição…';
+
+  @override
+  String get nearbyHint =>
+      'Usa sua localização só agora, no aparelho: ela não é guardada nem enviada.';
+
+  @override
+  String get nearbyTitle => 'Perto de você';
+
+  @override
+  String get nearbyRefresh => 'Atualizar';
+
+  @override
+  String nearbyImprecise(int meters) {
+    return 'Posição aproximada (± $meters m). Confira no mapa.';
+  }
+
+  @override
+  String get nearbyEmpty => 'Nenhum ponto do cadastro a até 1 km de você.';
+
+  @override
+  String nearbyDistance(int meters) {
+    return '$meters m em linha reta';
+  }
+
+  @override
+  String get nearbyStraightLine =>
+      'Distâncias em linha reta: o caminho a pé pode ser maior.';
+
+  @override
+  String get nearbyDenied =>
+      'Sem permissão de localização. Você pode buscar o ponto pelo código, rua ou bairro.';
+
+  @override
+  String get nearbyDeniedForever =>
+      'A localização está bloqueada para o BusãoGyn. Para usar, libere nos ajustes do aparelho.';
+
+  @override
+  String get nearbyServiceOff => 'A localização do aparelho está desligada.';
+
+  @override
+  String get nearbyTimeout =>
+      'Não deu para obter sua posição a tempo. Tente de novo, de preferência em local aberto.';
+
+  @override
+  String get nearbyUnavailable =>
+      'Localização indisponível neste aparelho ou navegador.';
+
+  @override
+  String get nearbyOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get shareCopied => 'Texto copiado para compartilhar.';
+
+  @override
+  String get shareUnavailable =>
+      'Não foi possível compartilhar neste aparelho ou navegador.';
+
+  @override
+  String shareStop(String code) {
+    return 'Ponto de ônibus $code';
+  }
+
+  @override
+  String get shareFooter =>
+      'Enviado pelo BusãoGyn (app independente, não oficial).';
+
+  @override
+  String shareLine(String line, String name) {
+    return 'Linha $line — $name';
+  }
+
+  @override
+  String get shareCatalogNote =>
+      'Dados de cadastro; confira horários e itinerário antes de sair.';
+
+  @override
+  String shareTripTitle(String from, String to) {
+    return 'Viagem de ônibus (estimativa): $from → $to';
+  }
+
+  @override
+  String shareTripLeg(int step, String line, String from, String to) {
+    return '$step. Linha $line: embarque em $from, desça em $to';
+  }
+
+  @override
+  String get shareTripNote =>
+      'Estimativa a partir do cadastro, não é itinerário oficial. Confira antes de sair.';
+
+  @override
+  String get shareStopAction => 'Compartilhar ponto';
+
+  @override
+  String get shareLineAction => 'Compartilhar linha';
+
+  @override
+  String get shareTripAction => 'Compartilhar viagem';
+
+  @override
+  String get tripSave => 'Salvar viagem';
+
+  @override
+  String get tripSaved => 'Viagem salva';
+
+  @override
+  String get tripSavedNotice => 'Viagem salva em Salvos.';
+
+  @override
+  String tripsLimit(int count) {
+    return 'Você já tem $count viagens salvas. Remova uma para salvar outra.';
+  }
+
+  @override
+  String get tripMissingStop =>
+      'Um ponto desta viagem não está no cadastro atual.';
+
+  @override
+  String get savedTripsTitle => 'Viagens';
+
+  @override
+  String get tripRenameTitle => 'Nome da viagem';
+
+  @override
+  String get tripRenameSave => 'Salvar';
+
+  @override
+  String get tripMenu => 'Opções da viagem';
+
+  @override
+  String get tripRename => 'Renomear';
+
+  @override
+  String get tripRemove => 'Remover';
+
+  @override
+  String get catalogSearchApproximate =>
+      'Nada exato: mostrando nomes parecidos (um erro de digitação).';
+
+  @override
+  String get nearbyDeniedBrowser =>
+      'A localização está bloqueada para este site. Libere nas permissões do navegador.';
+
+  @override
+  String nearbySummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos',
+      one: '1 ponto',
+      zero: 'nenhum ponto',
+    );
+    return 'Perto de você · $_temp0';
+  }
+
+  @override
+  String get seenLinesHeader => 'Linhas dos pontos que você consultou';
+
+  @override
+  String get seenLinesEmptyTitle => 'Nenhuma linha por aqui ainda.';
+
+  @override
+  String get seenLinesEmptyBody =>
+      'Consulte um ponto: as linhas que passam por ele aparecem aqui, com as próximas chegadas.';
 }

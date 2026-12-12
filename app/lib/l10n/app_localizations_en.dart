@@ -35,9 +35,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsClose => 'Close settings';
 
   @override
-  String get comingSoon => 'Coming soon';
-
-  @override
   String get loading => 'Loading…';
 
   @override
@@ -127,6 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count lines',
       one: '1 line',
+      zero: '0 lines',
     );
     return '$_temp0';
   }
@@ -141,6 +139,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count saved stops',
       one: '1 saved stop',
+      zero: '0 saved stops',
     );
     return '$_temp0';
   }
@@ -189,6 +188,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count minutes',
       one: '1 minute',
+      zero: '0 minutes',
     );
     return '$_temp0';
   }
@@ -587,6 +587,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Position reported by RMTC, checked every 15 s. Direction is based on the observed movement; the trail shows only where the bus has already been. The source does not report the route ahead or the order of the next stops, so the map shows no future path.';
 
   @override
+  String get trackingFootnoteOfficialRoute =>
+      'Position reported by RMTC, checked every 15 s. The trail shows where the bus has already been; the path ahead comes from the official route and is estimated, with no time per stop.';
+
+  @override
   String get noticeEtaStillAvailable =>
       'The arrival estimate is still available.';
 
@@ -713,6 +717,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count more real-time buses on their way to the stop',
       one: '1 more real-time bus on its way to the stop',
+      zero: '0 more real-time buses on their way to the stop',
     );
     return '$_temp0';
   }
@@ -850,12 +855,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get linesSoonTitle => 'Lines will be available soon.';
-
-  @override
-  String get linesSoonBody => 'For now, check arrivals by the stop code.';
-
-  @override
   String get seenLinesSection => 'Lines seen';
 
   @override
@@ -916,7 +915,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBusDataBody =>
-      'RMTC, via the BusãoGyn API. Real-time positions and estimates depend on the GPS reported by the source.';
+      'Independent app, not affiliated with RMTC, CMTC or the city government. RMTC data via the BusãoGyn API; real-time positions and estimates depend on the GPS reported by the source.';
 
   @override
   String get settingsMap => 'Map';
@@ -937,4 +936,871 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLicensesBody => 'Libraries and fonts used by the app.';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get settingsPrivacyBody => 'What the app does with data.';
+
+  @override
+  String get privacySummary =>
+      '• No account, login or sign-up.\n• The app does not ask for your location and does not access contacts, photos, camera or microphone.\n• No ads, usage analytics, crash reporting or tracking.\n• Favorites, recent stops and the theme stay on this device only.\n• To show arrivals and positions, the stop code and the bus number go to the BusãoGyn API (Cloudflare), which queries RMTC. The map comes from OpenFreeMap. As with any internet access, these services receive technical connection data, such as the IP address.\n• Share opens the system option with the text you see; nothing is sent without your action.';
+
+  @override
+  String get privacyFullPolicy => 'Full policy:';
+
+  @override
+  String get privacyCopyLink => 'Copy link';
+
+  @override
+  String get privacyLinkCopied => 'Link copied.';
+
+  @override
+  String get privacyClose => 'Close';
+
+  @override
+  String get catalogSearchHint => 'Code, street, district or city';
+
+  @override
+  String get catalogResultsTitle => 'Stops in the registry';
+
+  @override
+  String catalogResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+      zero: 'No stops',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogResultsMore(int shown, int total) {
+    return 'Showing $shown of $total. Refine the search to see others.';
+  }
+
+  @override
+  String get catalogNoResultsTitle => 'No stop found';
+
+  @override
+  String get catalogNoResultsBody =>
+      'Check the spelling or use the code printed at the stop.';
+
+  @override
+  String get catalogSearchCodeHint =>
+      'Tap a stop to see its address and lines, or submit the code to check arrivals.';
+
+  @override
+  String catalogOpenStop(String code, String place) {
+    return 'Stop $code, $place. View details';
+  }
+
+  @override
+  String get catalogStopNotFound =>
+      'This code is not in the official registry. Arrivals may still work.';
+
+  @override
+  String get catalogStopLinesTitle => 'Lines serving this stop';
+
+  @override
+  String get catalogStopLinesNote =>
+      'Official registry: lists the stop\'s lines, not buses on the way. Real-time or scheduled arrivals appear when you check arrivals.';
+
+  @override
+  String get catalogNoLinesListed =>
+      'No line linked to this stop in the registry.';
+
+  @override
+  String get catalogSeeArrivals => 'See arrivals';
+
+  @override
+  String catalogSourceNote(String reference) {
+    return 'Official CMTC registry · reference $reference · available offline';
+  }
+
+  @override
+  String get catalogDevBadge => 'Development data, not published';
+
+  @override
+  String get catalogStation => 'Station without address in the registry';
+
+  @override
+  String catalogStopTitle(String code) {
+    return 'Stop $code';
+  }
+
+  @override
+  String get catalogPreviewClose => 'Back to search';
+
+  @override
+  String get catalogAddress => 'Address';
+
+  @override
+  String get catalogDistrict => 'District';
+
+  @override
+  String get catalogCity => 'City';
+
+  @override
+  String catalogLinesHeaderSubtitle(int count) {
+    return '$count lines in the official registry';
+  }
+
+  @override
+  String get catalogLinesSearchHint => 'Line number or name';
+
+  @override
+  String get catalogLinesNoResults => 'No line found.';
+
+  @override
+  String get catalogLinesAllTitle => 'Lines';
+
+  @override
+  String get catalogShowMore => 'Show more';
+
+  @override
+  String get catalogLineVariants => 'Variants';
+
+  @override
+  String catalogLineStops(int count) {
+    return 'Registered stops ($count)';
+  }
+
+  @override
+  String get catalogLineStopsNote =>
+      'Stops linked to the line in the registry, with no route order or direction.';
+
+  @override
+  String get catalogLineStatus => 'Status';
+
+  @override
+  String get catalogLineType => 'Type';
+
+  @override
+  String get catalogLineCities => 'Cities';
+
+  @override
+  String get catalogLineOrigin => 'Origin';
+
+  @override
+  String get catalogLineDestination => 'Destination';
+
+  @override
+  String catalogValidFrom(String date) {
+    return 'In force since $date';
+  }
+
+  @override
+  String get catalogBackToLines => 'Back to lines';
+
+  @override
+  String catalogOpenLine(String line, String name) {
+    return 'Line $line, $name. View details';
+  }
+
+  @override
+  String get catalogLineNotFound => 'Line not found in the registry.';
+
+  @override
+  String catalogVariantCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variants',
+      one: '1 variant',
+      zero: 'No variants',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsCatalog => 'Official catalog (development)';
+
+  @override
+  String settingsCatalogBody(String license, String reference, String version) {
+    return 'Version $version · reference $reference · redistribution: $license. Enabled only in this development build.';
+  }
+
+  @override
+  String get catalogIntroTitle => 'Find a stop';
+
+  @override
+  String get catalogIntroBody =>
+      'By the code on the sign, the street, the district or the city. Then see the next arrivals and follow the bus on the map.';
+
+  @override
+  String get catalogDirectionOutbound => 'Outbound';
+
+  @override
+  String get catalogDirectionInbound => 'Inbound';
+
+  @override
+  String get catalogDirectionUnknown => 'Route';
+
+  @override
+  String catalogRouteOnMap(String direction, String variant) {
+    return 'On the map: $variant · $direction';
+  }
+
+  @override
+  String get catalogClearRoute => 'Clear route';
+
+  @override
+  String get catalogShowRouteHint =>
+      'Tap Outbound or Inbound to see the official route on the map.';
+
+  @override
+  String get catalogRouteLegend =>
+      'Outbound: solid amber · Inbound: dashed · Other routes of the line: grey · Rings: registered stops of the line, in no stopping order.';
+
+  @override
+  String get catalogKmzOnlyShapes =>
+      'KMZ routes without a variant in the registry';
+
+  @override
+  String catalogShowRouteSemantics(String direction, String variant) {
+    return 'Show route $variant, $direction on the map';
+  }
+
+  @override
+  String get catalogMapHint =>
+      'Tap a stop on the map to see its address and lines.';
+
+  @override
+  String get trackMatchTitle => 'Official route (experimental)';
+
+  @override
+  String trackMatchConfirmed(String direction, String variant) {
+    return 'Matched to $variant · $direction. On the map, the official route is grey and the stretch ahead, estimated, is dashed amber. No time prediction.';
+  }
+
+  @override
+  String trackMatchPending(String variant) {
+    return 'Variant $variant identified. Waiting for the bus to move to confirm the direction; no route is drawn yet.';
+  }
+
+  @override
+  String trackMatchAmbiguous(String reason) {
+    return 'No reliable match to an official route: $reason. The map shows only the position and the observed trail.';
+  }
+
+  @override
+  String get trackMatchNoShapes =>
+      'This line has no official route in the catalog.';
+
+  @override
+  String get trackMatchNoPosition =>
+      'No current bus position: no route is drawn.';
+
+  @override
+  String get trackReasonRouteNameMissing =>
+      'the source did not report the itinerary';
+
+  @override
+  String get trackReasonRouteNameNoMatch =>
+      'the reported itinerary is not in the registry';
+
+  @override
+  String get trackReasonRouteNameSeveral =>
+      'more than one variant has this itinerary';
+
+  @override
+  String get trackReasonDirectionUnknown =>
+      'the destination does not indicate the direction';
+
+  @override
+  String get trackReasonShapeMissing =>
+      'there is no single official route for that direction';
+
+  @override
+  String get trackReasonOffRoute => 'the bus is off the registered route';
+
+  @override
+  String get trackReasonMovingBackwards =>
+      'the observed movement contradicts the route';
+
+  @override
+  String get scheduleTitle => 'Scheduled departures';
+
+  @override
+  String get scheduleDayWeekday => 'Weekdays';
+
+  @override
+  String get scheduleDaySaturday => 'Saturday';
+
+  @override
+  String get scheduleDaySunday => 'Sunday & holiday';
+
+  @override
+  String get scheduleAllCodes => 'All';
+
+  @override
+  String get scheduleNone => 'No timetable for this line.';
+
+  @override
+  String get scheduleInsufficient =>
+      'Timetable unavailable: the spreadsheet data is inconsistent or incomplete.';
+
+  @override
+  String scheduleRecent(String date) {
+    return 'Reference date $date · validity not confirmed by CMTC. Double-check before you go.';
+  }
+
+  @override
+  String scheduleConfirmed(String date) {
+    return 'Validity confirmed · reference date $date.';
+  }
+
+  @override
+  String scheduleOld(String date) {
+    return 'Old timetable (reference $date). It may no longer apply.';
+  }
+
+  @override
+  String get scheduleShowOld => 'Show anyway';
+
+  @override
+  String scheduleSource(String oso, String source) {
+    return 'Spreadsheet: $source · OSO $oso';
+  }
+
+  @override
+  String get scheduleDepartureNote =>
+      'Departure times, not times at each stop. The spreadsheet gives neither direction nor departure point. These are not real-time predictions.';
+
+  @override
+  String get scheduleEmptyDay => 'No scheduled departures on this day.';
+
+  @override
+  String scheduleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count departures',
+      one: '1 departure',
+      zero: 'No departures',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scheduleLegendNextDay => '+1: after midnight';
+
+  @override
+  String get scheduleLegendHalf =>
+      'MI: half trip starting at the turnaround · MF: half trip ending at the turnaround';
+
+  @override
+  String get scheduleLegendRepeated => '×2: repeated in the spreadsheet';
+
+  @override
+  String scheduleCodeUnregistered(String code) {
+    return '$code (not registered)';
+  }
+
+  @override
+  String sequenceTitle(int count, String direction) {
+    return 'Estimated stops · $direction ($count)';
+  }
+
+  @override
+  String get sequenceEstimatedNote =>
+      'Order estimated from the official route. Not the official CMTC stop sequence.';
+
+  @override
+  String get sequenceUncertain => 'uncertain position';
+
+  @override
+  String get sequenceRepeated => 'passed again';
+
+  @override
+  String sequencePartialTitle(int count) {
+    return 'Stops near this route ($count)';
+  }
+
+  @override
+  String get sequencePartialNote =>
+      'Not enough confidence to order the stops: listed without route order.';
+
+  @override
+  String get sequenceNone => 'No registered stop matched to this route.';
+
+  @override
+  String sequenceAmbiguous(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops left out as ambiguous.',
+      one: '1 stop left out as ambiguous.',
+      zero: 'No stop left out as ambiguous.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sequenceShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get itineraryTitle => 'On the route (estimated)';
+
+  @override
+  String itineraryRow(
+    String direction,
+    int position,
+    int total,
+    String variant,
+  ) {
+    return '$variant · $direction — stop $position of $total';
+  }
+
+  @override
+  String get itineraryNote =>
+      'Position estimated from the official route; no passing time.';
+
+  @override
+  String get nextStopsTitle => 'Next stops (estimated)';
+
+  @override
+  String get nextStopLabel => 'Next';
+
+  @override
+  String get nextStopsUncertain =>
+      'Next stop uncertain: list in estimated order.';
+
+  @override
+  String nextStopsRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops to the end of the route',
+      one: '1 stop to the end of the route',
+      zero: 'No stops to the end of the route',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextStopsNote =>
+      'From the official route and the real position. No arrival time per stop.';
+
+  @override
+  String get nextStopsUnreliable =>
+      'No reliable stop sequence for this route: map tracking only.';
+
+  @override
+  String get nextStopsEnd => 'Bus at the end of the route.';
+
+  @override
+  String get trackReasonGpsJump => 'the position jumped along the route';
+
+  @override
+  String get trackReasonRepeatedSection =>
+      'the route passes this section twice';
+
+  @override
+  String get plannerOpen => 'Plan a trip';
+
+  @override
+  String get plannerTitle => 'Plan a trip';
+
+  @override
+  String get plannerIntro =>
+      'Stop to stop, with up to two transfers. Works offline: uses only the catalog on this device.';
+
+  @override
+  String get plannerOrigin => 'From';
+
+  @override
+  String get plannerDestination => 'To';
+
+  @override
+  String get plannerSearchHint => 'Code, street, district or city';
+
+  @override
+  String get plannerPickOnMap => 'Pick on the map';
+
+  @override
+  String plannerPicking(String field) {
+    return 'Tap a stop on the map to set: $field.';
+  }
+
+  @override
+  String get plannerSwap => 'Swap origin and destination';
+
+  @override
+  String get plannerSearch => 'Find trips';
+
+  @override
+  String get plannerClose => 'Close planner';
+
+  @override
+  String get plannerNotCovered => 'not covered by the planner';
+
+  @override
+  String get plannerNoResultTitle => 'No trip to show';
+
+  @override
+  String get plannerSameStop => 'Origin and destination are the same stop.';
+
+  @override
+  String get plannerUnknownStop => 'Stop not found in the catalog.';
+
+  @override
+  String get plannerNoCoverageOrigin =>
+      'The origin is not yet on any route with a reliable stop order. Try a nearby stop.';
+
+  @override
+  String get plannerNoCoverageDestination =>
+      'The destination is not yet on any route with a reliable stop order. Try a nearby stop.';
+
+  @override
+  String get plannerNoRoute =>
+      'No trip with enough evidence and up to two transfers. That does not mean there is no bus, only that current data cannot confirm one.';
+
+  @override
+  String get plannerTruncated =>
+      'The search stopped at its processing limit; there may be other options.';
+
+  @override
+  String plannerResultsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count options',
+      one: '1 option',
+      zero: 'No options',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerReliable => 'Reliable';
+
+  @override
+  String get plannerEstimated => 'Estimated';
+
+  @override
+  String plannerBuses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buses',
+      one: '1 bus',
+      zero: 'No bus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerDirect => 'direct';
+
+  @override
+  String plannerTransfers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transfers',
+      one: '1 transfer',
+      zero: 'no transfer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerBoard => 'Board';
+
+  @override
+  String get plannerTransfer => 'Transfer';
+
+  @override
+  String get plannerAlight => 'Get off';
+
+  @override
+  String plannerLeg(String direction, String km, int stops, String variant) {
+    return '$variant · $direction · $stops stops · $km km along the route';
+  }
+
+  @override
+  String plannerWalk(int meters) {
+    return 'on foot, ~$meters m in a straight line';
+  }
+
+  @override
+  String get plannerShowOnMap => 'Show on map';
+
+  @override
+  String get plannerOnMap => 'On the map';
+
+  @override
+  String get plannerNoTimes =>
+      'No travel time or schedule: timetables have no confirmed validity. Stop order is estimated from the official route; km are measured along it.';
+
+  @override
+  String get plannerCautionOrder =>
+      'Stop order not cross-checked with the official street list.';
+
+  @override
+  String get plannerCautionUncertain =>
+      'Uncertain position of a boarding or alighting stop.';
+
+  @override
+  String get plannerCautionRepeated =>
+      'The bus passes one of the stops more than once.';
+
+  @override
+  String get plannerCautionWalk =>
+      'Walking transfer: crossing, sidewalk and accessibility not verified.';
+
+  @override
+  String get plannerCautionHub =>
+      'Station or terminal: its link to the line is inferred (no official stop-line record).';
+
+  @override
+  String get plannerCautionSameStation =>
+      'Platform change within the same station; which platform serves each direction is not stated.';
+
+  @override
+  String get sequenceOrderedNote =>
+      'Incomplete list: the order was cross-checked (official streets or corridor stations), but some stops were left out.';
+
+  @override
+  String get catalogTerminalNote =>
+      'Terminal identified from official line names and the ends of official routes (inferred). It has no code for arrival lookups.';
+
+  @override
+  String get catalogStationNote =>
+      'Corridor station (official KMZ folder). Lines stopping here are inferred from the corridor; see \"On the route\".';
+
+  @override
+  String get catalogTerminalTag => 'terminal (inferred)';
+
+  @override
+  String get dockPlan => 'Plan';
+
+  @override
+  String get dockSaved => 'Saved';
+
+  @override
+  String trackingBarSemantics(String bus, String heading) {
+    return 'Tracking bus $bus, $heading. Tap to open.';
+  }
+
+  @override
+  String get trackingBarOpen => 'Open tracking';
+
+  @override
+  String get trackingBarStale => 'Old position or no signal';
+
+  @override
+  String get sheetShowMap => 'Show map';
+
+  @override
+  String get sheetShowPanel => 'Show panel';
+
+  @override
+  String get sheetHandleHint => 'Tap to expand or collapse';
+
+  @override
+  String get plannerClear => 'Clear';
+
+  @override
+  String get plannerHeaderSubtitle => 'Stop to stop · works offline';
+
+  @override
+  String get sheetSummaryStops => 'Stops and arrivals';
+
+  @override
+  String sheetSummaryStop(String code, String lines) {
+    return 'Stop $code · $lines';
+  }
+
+  @override
+  String get sheetSummaryPlan => 'Origin and destination';
+
+  @override
+  String get sheetSummaryLines => 'Line catalog';
+
+  @override
+  String sheetSummaryLine(String line) {
+    return 'Line $line';
+  }
+
+  @override
+  String get sheetSummarySaved => 'Favorites and recent';
+
+  @override
+  String get sheetSummaryTracking => 'Bus tracking';
+
+  @override
+  String get nearbyButton => 'Near me';
+
+  @override
+  String get nearbyLocating => 'Finding your location…';
+
+  @override
+  String get nearbyHint =>
+      'Uses your location only now, on this device: it is not stored or sent anywhere.';
+
+  @override
+  String get nearbyTitle => 'Near you';
+
+  @override
+  String get nearbyRefresh => 'Refresh';
+
+  @override
+  String nearbyImprecise(int meters) {
+    return 'Approximate location (± $meters m). Check the map.';
+  }
+
+  @override
+  String get nearbyEmpty => 'No registered stop within 1 km of you.';
+
+  @override
+  String nearbyDistance(int meters) {
+    return '$meters m in a straight line';
+  }
+
+  @override
+  String get nearbyStraightLine =>
+      'Straight-line distances: the walk may be longer.';
+
+  @override
+  String get nearbyDenied =>
+      'No location permission. You can search for the stop by code, street or neighborhood.';
+
+  @override
+  String get nearbyDeniedForever =>
+      'Location is blocked for BusãoGyn. To use it, allow it in the device settings.';
+
+  @override
+  String get nearbyServiceOff => 'Device location is turned off.';
+
+  @override
+  String get nearbyTimeout =>
+      'Couldn\'t get your location in time. Try again, ideally outdoors.';
+
+  @override
+  String get nearbyUnavailable =>
+      'Location is unavailable on this device or browser.';
+
+  @override
+  String get nearbyOpenSettings => 'Open settings';
+
+  @override
+  String get shareCopied => 'Text copied to share.';
+
+  @override
+  String get shareUnavailable =>
+      'Sharing is not available on this device or browser.';
+
+  @override
+  String shareStop(String code) {
+    return 'Bus stop $code';
+  }
+
+  @override
+  String get shareFooter => 'Sent from BusãoGyn (independent, unofficial app).';
+
+  @override
+  String shareLine(String line, String name) {
+    return 'Line $line — $name';
+  }
+
+  @override
+  String get shareCatalogNote =>
+      'Registry data; check times and route before leaving.';
+
+  @override
+  String shareTripTitle(String from, String to) {
+    return 'Bus trip (estimate): $from → $to';
+  }
+
+  @override
+  String shareTripLeg(int step, String line, String from, String to) {
+    return '$step. Line $line: board at $from, get off at $to';
+  }
+
+  @override
+  String get shareTripNote =>
+      'Estimate based on registry data, not an official route. Check before leaving.';
+
+  @override
+  String get shareStopAction => 'Share stop';
+
+  @override
+  String get shareLineAction => 'Share line';
+
+  @override
+  String get shareTripAction => 'Share trip';
+
+  @override
+  String get tripSave => 'Save trip';
+
+  @override
+  String get tripSaved => 'Trip saved';
+
+  @override
+  String get tripSavedNotice => 'Trip saved in Saved.';
+
+  @override
+  String tripsLimit(int count) {
+    return 'You already have $count saved trips. Remove one to save another.';
+  }
+
+  @override
+  String get tripMissingStop =>
+      'A stop on this trip is not in the current registry.';
+
+  @override
+  String get savedTripsTitle => 'Trips';
+
+  @override
+  String get tripRenameTitle => 'Trip name';
+
+  @override
+  String get tripRenameSave => 'Save';
+
+  @override
+  String get tripMenu => 'Trip options';
+
+  @override
+  String get tripRename => 'Rename';
+
+  @override
+  String get tripRemove => 'Remove';
+
+  @override
+  String get catalogSearchApproximate =>
+      'No exact match: showing similar names (one typo).';
+
+  @override
+  String get nearbyDeniedBrowser =>
+      'Location is blocked for this site. Allow it in the browser\'s permissions.';
+
+  @override
+  String nearbySummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+      zero: 'no stops',
+    );
+    return 'Near you · $_temp0';
+  }
+
+  @override
+  String get seenLinesHeader => 'Lines at the stops you checked';
+
+  @override
+  String get seenLinesEmptyTitle => 'No lines here yet.';
+
+  @override
+  String get seenLinesEmptyBody =>
+      'Check a stop: the lines that serve it show up here, with the next arrivals.';
 }

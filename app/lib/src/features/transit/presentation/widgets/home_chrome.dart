@@ -5,10 +5,11 @@ import '../../../../core/theme/busao_tokens.dart';
 import '../../../../core/ui/busao_components.dart';
 import '../formatters/transit_labels.dart';
 
-/// Destinos da home: Linhas ([lines]), Pontos ([stop]), Favoritos
-/// ([favorites]) e Meu ônibus ([tracking]); Ajustes ([settings]) abre pela
-/// TopBar.
-enum HomeTab { lines, stop, favorites, tracking, settings }
+/// Destinos da home. No dock: Pontos ([stop]), Planejar ([plan], só com o
+/// catálogo), Linhas ([lines]) e Salvos ([saved]). Meu ônibus ([tracking]) é
+/// contextual: abre pela barra de acompanhamento. Ajustes ([settings]) abre
+/// pela TopBar.
+enum HomeTab { stop, plan, lines, saved, tracking, settings }
 
 class _DockItem extends StatelessWidget {
   const _DockItem({
@@ -17,8 +18,8 @@ class _DockItem extends StatelessWidget {
     required this.labelLines,
     required this.selected,
     required this.onTap,
-    this.badge = false,
     this.fitContent = false,
+    super.key,
   });
 
   final IconData icon;
@@ -26,7 +27,6 @@ class _DockItem extends StatelessWidget {
   final int labelLines;
   final bool selected;
   final VoidCallback onTap;
-  final bool badge;
 
   /// Encolhe o conteúdo (só se não couber) em vez de estourar a altura ou a
   /// largura do item. Usado pelo dock de quatro destinos, onde cada aba é
@@ -39,7 +39,7 @@ class _DockItem extends StatelessWidget {
     final radius = BorderRadius.circular(Radii.dock - 6);
     final labelStyle = TextStyle(
       fontSize: 11,
-      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       color: selected ? tokens.strongText : tokens.mutedText,
     );
     // Cada palavra numa linha própria quando o rótulo não cabe em uma; o
@@ -50,29 +50,10 @@ class _DockItem extends StatelessWidget {
       mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Icon(
-              icon,
-              size: 22,
-              color: selected ? tokens.accentText : tokens.mutedText,
-            ),
-            if (badge)
-              Positioned(
-                right: -3,
-                top: -2,
-                child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: tokens.accent,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: tokens.background, width: 1.5),
-                  ),
-                ),
-              ),
-          ],
+        Icon(
+          icon,
+          size: 22,
+          color: selected ? tokens.accentText : tokens.mutedText,
         ),
         const SizedBox(height: 3),
         for (final word in words)
@@ -83,34 +64,42 @@ class _DockItem extends StatelessWidget {
       ],
     );
     return Expanded(
-      child: Semantics(
-        container: true,
-        selected: selected,
-        button: true,
-        label: badge ? l10n.dockTrackedBadge(label) : label,
-        excludeSemantics: true,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            color: selected ? tokens.accentSoft : Colors.transparent,
-            borderRadius: radius,
-            border: Border.all(
-              color: selected ? tokens.accent : Colors.transparent,
-            ),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
+      child: FocusLink(
+        onTap: onTap,
+        builder: (_, focus) => Semantics(
+          container: true,
+          selected: selected,
+          button: true,
+          label: label,
+          excludeSemantics: true,
+          // Toque e foco no próprio nó: o excludeSemantics esconde os do
+          // InkWell, e sem eles leitor de tela e Tab no Web não alcançam o botão.
+          onTap: onTap,
+          focusable: true,
+          focused: focus.focused,
+          onFocus: focus.request,
+          // Seleção sem depender só de cor: ícone preenchido, rótulo em negrito
+          // e fundo suave (sem borda extra).
+          child: AnimatedContainer(
+            duration: motion(context, const Duration(milliseconds: 200)),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              color: selected ? tokens.accentSoft : Colors.transparent,
               borderRadius: radius,
-              onTap: onTap,
-              // O item inteiro continua sendo a área de toque; só o conteúdo
-              // encolhe, e só quando não cabe.
-              child: fitContent
-                  ? SizedBox.expand(
-                      child: FittedBox(fit: BoxFit.scaleDown, child: content),
-                    )
-                  : content,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: radius,
+                onTap: onTap,
+                // O item inteiro continua sendo a área de toque; só o conteúdo
+                // encolhe, e só quando não cabe.
+                child: fitContent
+                    ? SizedBox.expand(
+                        child: FittedBox(fit: BoxFit.scaleDown, child: content),
+                      )
+                    : content,
+              ),
             ),
           ),
         ),
@@ -119,23 +108,24 @@ class _DockItem extends StatelessWidget {
   }
 }
 
-/// Dock inferior flutuante: Linhas, Pontos, Favoritos e Meu ônibus. Ajustes não
-/// fica aqui, abre pela [TopBar].
+/// Navegação principal: Pontos, Planejar (com catálogo), Linhas e Salvos.
+/// Meu ônibus fica na barra contextual ([TrackingBar]); Ajustes, na [TopBar].
 class NavDock extends StatelessWidget {
   const NavDock({
     required this.selected,
     required this.onSelected,
-    required this.trackingActive,
     required this.layout,
+    this.showPlan = false,
     super.key,
   });
 
-  /// Destino atual; com Ajustes aberto nenhum item aparece selecionado.
+  /// Destino atual; com Ajustes ou Meu ônibus aberto nenhum item aparece
+  /// selecionado.
   final HomeTab selected;
   final ValueChanged<HomeTab> onSelected;
 
-  /// Marca Meu ônibus quando há um ônibus acompanhado.
-  final bool trackingActive;
+  /// Planejar só existe com o catálogo (desenvolvimento).
+  final bool showPlan;
 
   final ({int labelLines, double height}) layout;
 
@@ -144,17 +134,44 @@ class NavDock extends StatelessWidget {
     Widget item(
       HomeTab tab,
       IconData icon,
-      String label, {
-      bool badge = false,
-    }) => _DockItem(
-      icon: icon,
+      IconData selectedIcon,
+      String label,
+    ) => _DockItem(
+      key: ValueKey('dock-${tab.name}'),
+      icon: selected == tab ? selectedIcon : icon,
       label: label,
       labelLines: layout.labelLines,
       selected: selected == tab,
-      badge: badge,
       fitContent: true,
       onTap: () => onSelected(tab),
     );
+    final items = [
+      item(
+        HomeTab.stop,
+        Icons.location_on_outlined,
+        Icons.location_on_rounded,
+        l10n.dockStops,
+      ),
+      if (showPlan)
+        item(
+          HomeTab.plan,
+          Icons.alt_route_outlined,
+          Icons.alt_route_rounded,
+          l10n.dockPlan,
+        ),
+      item(
+        HomeTab.lines,
+        Icons.format_list_bulleted_rounded,
+        Icons.view_list_rounded,
+        l10n.dockLines,
+      ),
+      item(
+        HomeTab.saved,
+        Icons.bookmark_border_rounded,
+        Icons.bookmark_rounded,
+        l10n.dockSaved,
+      ),
+    ];
     return GlassSurface(
       radius: Radii.dock,
       padding: const EdgeInsets.all(6),
@@ -162,26 +179,10 @@ class NavDock extends StatelessWidget {
         height: layout.height - 12,
         child: Row(
           children: [
-            item(
-              HomeTab.lines,
-              Icons.format_list_bulleted_rounded,
-              l10n.dockLines,
-            ),
-            const SizedBox(width: 4),
-            item(HomeTab.stop, Icons.location_on_outlined, l10n.dockStops),
-            const SizedBox(width: 4),
-            item(
-              HomeTab.favorites,
-              Icons.star_outline_rounded,
-              l10n.dockFavorites,
-            ),
-            const SizedBox(width: 4),
-            item(
-              HomeTab.tracking,
-              Icons.directions_bus_outlined,
-              l10n.dockTracking,
-              badge: trackingActive,
-            ),
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              items[i],
+            ],
           ],
         ),
       ),
@@ -212,7 +213,10 @@ class TopBar extends StatelessWidget {
     // Com fonte muito grande o wordmark (decorativo) sai e fica só o selo,
     // deixando a largura para o status ao vivo, que continua escalando.
     // Com o botão Ajustes ao lado a marca perde o nome um pouco antes.
-    final wordmark = MediaQuery.textScalerOf(context).scale(1) < 1.3;
+    // Em telas de 320 px o status ao vivo também não caberia ao lado do nome.
+    final wordmark =
+        MediaQuery.textScalerOf(context).scale(1) < 1.3 &&
+        MediaQuery.sizeOf(context).width >= 360;
     return Row(
       children: [
         GlassSurface(
@@ -272,32 +276,41 @@ class _SettingsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return Semantics(
-      container: true,
-      button: true,
-      selected: selected,
-      label: l10n.settings,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: l10n.settings,
-        excludeFromSemantics: true,
-        child: SizedBox.square(
-          dimension: 48,
-          child: Center(
-            child: GlassSurface(
-              radius: Radii.pill,
-              borderColor: selected ? tokens.accent : null,
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onPressed,
-                  child: SizedBox.square(
-                    dimension: Chrome.pill,
-                    child: Icon(
-                      selected ? Icons.tune_rounded : Icons.tune_outlined,
-                      size: 22,
-                      color: selected ? tokens.accentText : tokens.strongText,
+    return FocusLink(
+      onTap: onPressed,
+      builder: (_, focus) => Semantics(
+        container: true,
+        button: true,
+        selected: selected,
+        label: l10n.settings,
+        excludeSemantics: true,
+        // Toque e foco no próprio nó: o excludeSemantics esconde os do
+        // InkWell, e sem eles leitor de tela e Tab no Web não alcançam o botão.
+        onTap: onPressed,
+        focusable: true,
+        focused: focus.focused,
+        onFocus: focus.request,
+        child: Tooltip(
+          message: l10n.settings,
+          excludeFromSemantics: true,
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: GlassSurface(
+                radius: Radii.pill,
+                borderColor: selected ? tokens.accent : null,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: onPressed,
+                    child: SizedBox.square(
+                      dimension: Chrome.pill,
+                      child: Icon(
+                        selected ? Icons.tune_rounded : Icons.tune_outlined,
+                        size: 22,
+                        color: selected ? tokens.accentText : tokens.strongText,
+                      ),
                     ),
                   ),
                 ),
@@ -324,42 +337,69 @@ class LiveStatusPill extends StatelessWidget {
       LiveTone.aging => tokens.mutedText,
       LiveTone.stale => tokens.unconfirmed,
     };
+    const labelStyle = TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600);
     return Semantics(
       label: status.semantics,
       liveRegion: true,
       excludeSemantics: true,
-      child: GlassSurface(
-        radius: Radii.pill,
-        padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
-        child: SizedBox(
-          height: Chrome.pill,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (status.tone == LiveTone.stale)
-                Icon(Icons.warning_amber_rounded, size: 16, color: color)
-              else
-                StatusDot(
-                  color: color,
-                  pulsing: status.tone == LiveTone.live,
-                  pulseKey: status.receivedAt,
-                ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  status.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.strongText,
-                  ),
-                ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // O rótulo ("Desatualizado") é o que importa: quando rótulo e idade
+          // não cabem juntos, a idade sai (continua no rótulo de semântica).
+          final label = TextPainter(
+            text: TextSpan(text: status.label, style: labelStyle),
+            textDirection: TextDirection.ltr,
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          // Padding (24) + ícone (16) + espaço (6) + idade mínima legível.
+          final showDetail = constraints.maxWidth - 46 - label.width >= 56;
+          label.dispose();
+          return _pill(context, color, labelStyle, showDetail: showDetail);
+        },
+      ),
+    );
+  }
+
+  Widget _pill(
+    BuildContext context,
+    Color color,
+    TextStyle labelStyle, {
+    required bool showDetail,
+  }) {
+    final tokens = context.tokens;
+    return GlassSurface(
+      radius: Radii.pill,
+      padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
+      child: SizedBox(
+        height: Chrome.pill,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (status.tone == LiveTone.stale)
+              Icon(Icons.warning_amber_rounded, size: 16, color: color)
+            else
+              StatusDot(
+                color: color,
+                pulsing: status.tone == LiveTone.live,
+                pulseKey: status.receivedAt,
               ),
-              const SizedBox(width: 6),
-              // Textos mais longos (es: "hace 13 s") encolhem em vez de
-              // serem cortados com reticências.
+            const SizedBox(width: 6),
+            // Com a idade à vista o rótulo já cabe inteiro (medido acima);
+            // sem ela, só encolhe em telas estreitas demais.
+            Flexible(
+              flex: showDetail ? 0 : 1,
+              child: Text(
+                status.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: labelStyle.copyWith(color: tokens.strongText),
+              ),
+            ),
+            // Textos mais longos (es: "hace 13 s") encolhem em vez de
+            // serem cortados com reticências.
+            if (showDetail) const SizedBox(width: 6),
+            if (showDetail)
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -373,8 +413,7 @@ class LiveStatusPill extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

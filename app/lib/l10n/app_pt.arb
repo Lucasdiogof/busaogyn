@@ -22,8 +22,6 @@
   "@settingsSubtitle": {},
   "settingsClose": "Fechar ajustes",
   "@settingsClose": {},
-  "comingSoon": "Em breve",
-  "@comingSoon": {},
   "loading": "Carregando…",
   "@loading": {},
   "refresh": "Atualizar",
@@ -98,7 +96,7 @@
       }
     }
   },
-  "linesCount": "{count, plural, =1{1 linha} other{{count} linhas}}",
+  "linesCount": "{count, plural, =0{0 linhas} =1{1 linha} other{{count} linhas}}",
   "@linesCount": {
     "placeholders": {
       "count": {
@@ -108,7 +106,7 @@
   },
   "savedStopsNone": "Nenhum ponto salvo",
   "@savedStopsNone": {},
-  "savedStopsCount": "{count, plural, =1{1 ponto salvo} other{{count} pontos salvos}}",
+  "savedStopsCount": "{count, plural, =0{0 pontos salvos} =1{1 ponto salvo} other{{count} pontos salvos}}",
   "@savedStopsCount": {
     "placeholders": {
       "count": {
@@ -150,7 +148,7 @@
       }
     }
   },
-  "minutesLong": "{count, plural, =1{1 minuto} other{{count} minutos}}",
+  "minutesLong": "{count, plural, =0{0 minutos} =1{1 minuto} other{{count} minutos}}",
   "@minutesLong": {
     "placeholders": {
       "count": {
@@ -552,6 +550,8 @@
   "@trackThisBus": {},
   "trackingFootnote": "Posição informada pela RMTC, consultada a cada 15 s. Direção baseada no deslocamento observado; o rastro mostra só por onde o ônibus já passou. A fonte não informa o trajeto à frente nem a ordem dos próximos pontos, então o mapa não mostra percurso futuro.",
   "@trackingFootnote": {},
+  "trackingFootnoteOfficialRoute": "Posição informada pela RMTC, consultada a cada 15 s. O rastro mostra por onde o ônibus já passou; o trecho à frente vem do trajeto oficial e é estimado, sem previsão de horário por ponto.",
+  "@trackingFootnoteOfficialRoute": {},
   "noticeEtaStillAvailable": "A previsão de chegada continua disponível.",
   "@noticeEtaStillAvailable": {},
   "noticeLocatingAgain": "Tentando localizar o ônibus novamente.",
@@ -666,7 +666,7 @@
   },
   "mapNoBus": "Mapa de Goiânia. Nenhum ônibus acompanhado",
   "@mapNoBus": {},
-  "mapOthers": "{count, plural, =1{Mais 1 ônibus em tempo real a caminho do ponto} other{Mais {count} ônibus em tempo real a caminho do ponto}}",
+  "mapOthers": "{count, plural, =0{Mais 0 ônibus em tempo real a caminho do ponto} =1{Mais 1 ônibus em tempo real a caminho do ponto} other{Mais {count} ônibus em tempo real a caminho do ponto}}",
   "@mapOthers": {
     "placeholders": {
       "count": {
@@ -833,10 +833,6 @@
       }
     }
   },
-  "linesSoonTitle": "As linhas estarão disponíveis em breve.",
-  "@linesSoonTitle": {},
-  "linesSoonBody": "Por enquanto, consulte as chegadas pelo código do ponto.",
-  "@linesSoonBody": {},
   "seenLinesSection": "Linhas vistas",
   "@seenLinesSection": {},
   "seenLinesNote": "Linhas vistas nas suas consultas desta sessão e nos seus favoritos. A lista completa de linhas depende de autorização da RMTC.",
@@ -902,7 +898,7 @@
   "@settingsAbout": {},
   "settingsBusData": "Dados de ônibus",
   "@settingsBusData": {},
-  "settingsBusDataBody": "RMTC, via API BusãoGyn. Posições e previsões em tempo real dependem do GPS informado pela fonte.",
+  "settingsBusDataBody": "App independente, sem vínculo com a RMTC, a CMTC ou a Prefeitura. Dados da RMTC via API BusãoGyn; posições e previsões em tempo real dependem do GPS informado pela fonte.",
   "@settingsBusDataBody": {},
   "settingsMap": "Mapa",
   "@settingsMap": {},
@@ -915,5 +911,613 @@
   "settingsLicenses": "Licenças",
   "@settingsLicenses": {},
   "settingsLicensesBody": "Bibliotecas e fontes usadas pelo app.",
-  "@settingsLicensesBody": {}
+  "@settingsLicensesBody": {},
+  "settingsPrivacy": "Privacidade",
+  "@settingsPrivacy": {},
+  "settingsPrivacyBody": "O que o app faz com dados.",
+  "@settingsPrivacyBody": {},
+  "privacySummary": "• Sem conta, login ou cadastro.\n• O app não pede a sua localização e não acessa contatos, fotos, câmera nem microfone.\n• Sem publicidade, análise de uso, relatório de falhas ou rastreamento.\n• Favoritos, recentes e o tema ficam só neste aparelho.\n• Para mostrar chegadas e posições, o código do ponto e o número do ônibus vão para a API do BusãoGyn (Cloudflare), que consulta a RMTC. O mapa vem do OpenFreeMap. Como em qualquer acesso à internet, esses serviços recebem dados técnicos da conexão, como o IP.\n• Compartilhar abre a opção do sistema com o texto que você vê; nada é enviado sem a sua ação.",
+  "@privacySummary": {},
+  "privacyFullPolicy": "Política completa:",
+  "@privacyFullPolicy": {},
+  "privacyCopyLink": "Copiar link",
+  "@privacyCopyLink": {},
+  "privacyLinkCopied": "Link copiado.",
+  "@privacyLinkCopied": {},
+  "privacyClose": "Fechar",
+  "@privacyClose": {},
+  "catalogSearchHint": "Código, rua, bairro ou cidade",
+  "catalogResultsTitle": "Pontos no cadastro",
+  "catalogResultsCount": "{count, plural, =0{Nenhum ponto} =1{1 ponto} other{{count} pontos}}",
+  "@catalogResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogResultsMore": "Mostrando {shown} de {total}. Refine a busca para ver outros.",
+  "@catalogResultsMore": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogNoResultsTitle": "Nenhum ponto encontrado",
+  "catalogNoResultsBody": "Confira a grafia ou use o código impresso no ponto.",
+  "catalogSearchCodeHint": "Toque em um ponto para ver o endereço e as linhas, ou envie o código para consultar as chegadas.",
+  "catalogOpenStop": "Ponto {code}, {place}. Ver detalhes",
+  "@catalogOpenStop": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogStopNotFound": "Este código não está no cadastro oficial. A consulta de chegadas pode funcionar mesmo assim.",
+  "catalogStopLinesTitle": "Linhas que atendem este ponto",
+  "catalogStopLinesNote": "Cadastro oficial: mostra as linhas do ponto, não ônibus a caminho. Chegadas em tempo real ou programadas aparecem na consulta de chegadas.",
+  "catalogNoLinesListed": "Nenhuma linha associada a este ponto no cadastro.",
+  "catalogSeeArrivals": "Ver chegadas",
+  "catalogSourceNote": "Cadastro oficial CMTC · referência {reference} · disponível offline",
+  "@catalogSourceNote": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogDevBadge": "Dados de desenvolvimento, não publicados",
+  "catalogStation": "Estação sem endereço no cadastro",
+  "catalogStopTitle": "Ponto {code}",
+  "@catalogStopTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogPreviewClose": "Voltar à busca",
+  "catalogAddress": "Endereço",
+  "catalogDistrict": "Bairro",
+  "catalogCity": "Município",
+  "catalogLinesHeaderSubtitle": "{count} linhas no cadastro oficial",
+  "@catalogLinesHeaderSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogLinesSearchHint": "Número ou nome da linha",
+  "catalogLinesNoResults": "Nenhuma linha encontrada.",
+  "catalogLinesAllTitle": "Linhas",
+  "catalogShowMore": "Mostrar mais",
+  "catalogLineVariants": "Variantes",
+  "catalogLineStops": "Pontos cadastrados ({count})",
+  "@catalogLineStops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogLineStopsNote": "Pontos associados à linha no cadastro, sem ordem de percurso nem sentido.",
+  "catalogLineStatus": "Situação",
+  "catalogLineType": "Tipo",
+  "catalogLineCities": "Municípios",
+  "catalogLineOrigin": "Origem",
+  "catalogLineDestination": "Destino",
+  "catalogValidFrom": "Vigência desde {date}",
+  "@catalogValidFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogBackToLines": "Voltar às linhas",
+  "catalogOpenLine": "Linha {line}, {name}. Ver detalhes",
+  "@catalogOpenLine": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogLineNotFound": "Linha não encontrada no cadastro.",
+  "catalogVariantCount": "{count, plural, =0{Sem variantes} =1{1 variante} other{{count} variantes}}",
+  "@catalogVariantCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCatalog": "Catálogo oficial (desenvolvimento)",
+  "settingsCatalogBody": "Versão {version} · referência {reference} · redistribuição: {license}. Ligado só neste build de desenvolvimento.",
+  "@settingsCatalogBody": {
+    "placeholders": {
+      "license": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogIntroTitle": "Busque um ponto",
+  "catalogIntroBody": "Pelo código da placa, pela rua, pelo bairro ou pela cidade. Depois veja as próximas chegadas e acompanhe o ônibus no mapa.",
+  "catalogDirectionOutbound": "Ida",
+  "catalogDirectionInbound": "Volta",
+  "catalogDirectionUnknown": "Trajeto",
+  "catalogRouteOnMap": "No mapa: {variant} · {direction}",
+  "@catalogRouteOnMap": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      },
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogClearRoute": "Limpar trajeto",
+  "catalogShowRouteHint": "Toque em Ida ou Volta para ver o trajeto oficial no mapa.",
+  "catalogRouteLegend": "Ida: âmbar contínua · Volta: tracejada · Outros trajetos da linha: cinza · Anéis: pontos cadastrados da linha, sem ordem de parada.",
+  "catalogKmzOnlyShapes": "Trajetos do KMZ sem variante no cadastro",
+  "catalogShowRouteSemantics": "Mostrar no mapa o trajeto {variant}, {direction}",
+  "@catalogShowRouteSemantics": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      },
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogMapHint": "Toque num ponto do mapa para ver endereço e linhas.",
+  "trackMatchTitle": "Trajeto oficial (experimental)",
+  "trackMatchConfirmed": "Associado a {variant} · {direction}. No mapa, o percurso oficial aparece em cinza e o trecho à frente, estimado, em âmbar tracejado. Sem previsão de horário.",
+  "@trackMatchConfirmed": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      },
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "trackMatchPending": "Variante {variant} identificada. Aguardando o ônibus andar para confirmar o sentido; nenhum trajeto é desenhado ainda.",
+  "@trackMatchPending": {
+    "placeholders": {
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "trackMatchAmbiguous": "Sem associação segura a um trajeto oficial: {reason}. O mapa mostra só a posição e o rastro observado.",
+  "@trackMatchAmbiguous": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "trackMatchNoShapes": "Esta linha não tem trajeto oficial no catálogo.",
+  "trackMatchNoPosition": "Sem posição atual do ônibus: nenhum trajeto é desenhado.",
+  "trackReasonRouteNameMissing": "a fonte não informou o itinerário",
+  "trackReasonRouteNameNoMatch": "o itinerário informado não está no cadastro",
+  "trackReasonRouteNameSeveral": "mais de uma variante tem esse itinerário",
+  "trackReasonDirectionUnknown": "o destino não indica o sentido",
+  "trackReasonShapeMissing": "não há trajeto oficial único para esse sentido",
+  "trackReasonOffRoute": "o ônibus está fora do trajeto cadastrado",
+  "trackReasonMovingBackwards": "o deslocamento observado contraria o trajeto",
+  "scheduleTitle": "Horários programados",
+  "scheduleDayWeekday": "Dias úteis",
+  "scheduleDaySaturday": "Sábado",
+  "scheduleDaySunday": "Domingo e feriado",
+  "scheduleAllCodes": "Todas",
+  "scheduleNone": "Sem quadro de horários para esta linha.",
+  "scheduleInsufficient": "Quadro indisponível: dados inconsistentes ou insuficientes na planilha.",
+  "scheduleRecent": "Referência de {date} · vigência não confirmada pela CMTC. Confira antes de sair.",
+  "@scheduleRecent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleConfirmed": "Vigência confirmada · referência de {date}.",
+  "@scheduleConfirmed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleOld": "Quadro de referência antiga ({date}). Pode não estar mais em vigor.",
+  "@scheduleOld": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleShowOld": "Ver mesmo assim",
+  "scheduleSource": "Planilha: {source} · OSO {oso}",
+  "@scheduleSource": {
+    "placeholders": {
+      "oso": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleDepartureNote": "Horários de partida, não de passagem nos pontos. A planilha não informa sentido nem local de partida. Não são previsões em tempo real.",
+  "scheduleEmptyDay": "Sem partidas programadas neste dia.",
+  "scheduleCount": "{count, plural, =0{Nenhuma partida} =1{1 partida} other{{count} partidas}}",
+  "@scheduleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleLegendNextDay": "+1: depois da meia-noite",
+  "scheduleLegendHalf": "MI: meia viagem, início no retorno · MF: meia viagem, fim no retorno",
+  "scheduleLegendRepeated": "×2: repetido na planilha",
+  "scheduleCodeUnregistered": "{code} (sem cadastro)",
+  "@scheduleCodeUnregistered": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sequenceTitle": "Paradas estimadas · {direction} ({count})",
+  "@sequenceTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "sequenceEstimatedNote": "Ordem estimada pelo trajeto oficial. Não é a sequência oficial da CMTC.",
+  "sequenceUncertain": "posição incerta",
+  "sequenceRepeated": "passa de novo",
+  "sequencePartialTitle": "Pontos perto deste trajeto ({count})",
+  "@sequencePartialTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sequencePartialNote": "Sem confiança suficiente para ordenar as paradas: lista sem ordem de percurso.",
+  "sequenceNone": "Nenhum ponto do cadastro associado a este trajeto.",
+  "sequenceAmbiguous": "{count, plural, =0{Nenhum ponto ficou de fora por ambiguidade.} =1{1 ponto ficou de fora por ambiguidade.} other{{count} pontos ficaram de fora por ambiguidade.}}",
+  "@sequenceAmbiguous": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sequenceShowAll": "Mostrar todas ({count})",
+  "@sequenceShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itineraryTitle": "No itinerário (estimado)",
+  "itineraryRow": "{variant} · {direction} — parada {position} de {total}",
+  "@itineraryRow": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "itineraryNote": "Posição estimada pelo trajeto oficial; sem horário de passagem.",
+  "nextStopsTitle": "Próximos pontos (estimado)",
+  "nextStopLabel": "Próximo",
+  "nextStopsUncertain": "Próximo ponto incerto: lista em ordem estimada.",
+  "nextStopsRemaining": "{count, plural, =0{Nenhum ponto até o fim do trajeto} =1{1 ponto até o fim do trajeto} other{{count} pontos até o fim do trajeto}}",
+  "@nextStopsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextStopsNote": "Pelo trajeto oficial e a posição real. Sem previsão de chegada por ponto.",
+  "nextStopsUnreliable": "Sem sequência confiável de paradas para este trajeto: só o acompanhamento no mapa.",
+  "nextStopsEnd": "Ônibus no fim do trajeto.",
+  "trackReasonGpsJump": "a posição saltou ao longo do trajeto",
+  "trackReasonRepeatedSection": "o trajeto passa duas vezes por este trecho",
+  "plannerOpen": "Planejar viagem",
+  "plannerTitle": "Planejar viagem",
+  "plannerIntro": "De ponto a ponto, com até duas baldeações. Funciona sem internet: usa só o catálogo do aparelho.",
+  "plannerOrigin": "Origem",
+  "plannerDestination": "Destino",
+  "plannerSearchHint": "Código, rua, bairro ou cidade",
+  "plannerPickOnMap": "Escolher no mapa",
+  "plannerPicking": "Toque num ponto no mapa para definir: {field}.",
+  "@plannerPicking": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerSwap": "Inverter origem e destino",
+  "plannerSearch": "Buscar viagens",
+  "plannerClose": "Fechar planejador",
+  "plannerNotCovered": "fora do planejador",
+  "plannerNoResultTitle": "Nenhuma viagem para mostrar",
+  "plannerSameStop": "Origem e destino são o mesmo ponto.",
+  "plannerUnknownStop": "Ponto não encontrado no catálogo.",
+  "plannerNoCoverageOrigin": "A origem ainda não está em nenhum trajeto com ordem de paradas confiável. Tente um ponto próximo.",
+  "plannerNoCoverageDestination": "O destino ainda não está em nenhum trajeto com ordem de paradas confiável. Tente um ponto próximo.",
+  "plannerNoRoute": "Não há viagem com evidência suficiente com até duas baldeações. Isso não quer dizer que não exista ônibus: só que não dá para afirmar com os dados atuais.",
+  "plannerTruncated": "A busca parou no limite de processamento; pode haver outras opções.",
+  "plannerResultsTitle": "{count, plural, =0{Nenhuma alternativa} =1{1 alternativa} other{{count} alternativas}}",
+  "@plannerResultsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerReliable": "Confiável",
+  "plannerEstimated": "Estimada",
+  "plannerBuses": "{count, plural, =0{Nenhum ônibus} =1{1 ônibus} other{{count} ônibus}}",
+  "@plannerBuses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerDirect": "direto",
+  "plannerTransfers": "{count, plural, =0{sem baldeação} =1{1 baldeação} other{{count} baldeações}}",
+  "@plannerTransfers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerBoard": "Embarque",
+  "plannerTransfer": "Baldeação",
+  "plannerAlight": "Desembarque",
+  "plannerLeg": "{variant} · {direction} · {stops} paradas · {km} km pelo trajeto",
+  "@plannerLeg": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      },
+      "stops": {
+        "type": "int"
+      },
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerWalk": "a pé, ~{meters} m em linha reta",
+  "@plannerWalk": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerShowOnMap": "Ver no mapa",
+  "plannerOnMap": "No mapa",
+  "plannerNoTimes": "Sem tempo de viagem nem horário: os quadros não têm vigência confirmada. A ordem das paradas é estimada pelo trajeto oficial; o km é medido nele.",
+  "plannerCautionOrder": "Ordem das paradas não conferida com os logradouros oficiais.",
+  "plannerCautionUncertain": "Posição incerta de um ponto de embarque ou desembarque.",
+  "plannerCautionRepeated": "O ônibus passa mais de uma vez por um dos pontos.",
+  "plannerCautionWalk": "Baldeação a pé: travessia, calçada e acessibilidade não verificadas.",
+  "plannerCautionHub": "Estação ou terminal: a ligação com a linha é inferida (não há cadastro oficial ponto-linha).",
+  "plannerCautionSameStation": "Troca de plataforma na mesma estação; qual plataforma atende cada sentido não é informado.",
+  "sequenceOrderedNote": "Lista incompleta: a ordem foi conferida (logradouros oficiais ou estações do corredor), mas alguns pontos ficaram de fora.",
+  "catalogTerminalNote": "Terminal identificado pelos nomes oficiais das linhas e pelo fim dos trajetos oficiais (inferido). Não tem código para consulta de chegadas.",
+  "catalogStationNote": "Estação de corredor (pasta oficial do KMZ). As linhas que param aqui são inferidas pelo corredor; veja \"No itinerário\".",
+  "catalogTerminalTag": "terminal (inferido)",
+  "dockPlan": "Planejar",
+  "dockSaved": "Salvos",
+  "trackingBarSemantics": "Acompanhando o ônibus {bus}, {heading}. Toque para abrir.",
+  "@trackingBarSemantics": {
+    "placeholders": {
+      "bus": {
+        "type": "String"
+      },
+      "heading": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingBarOpen": "Abrir acompanhamento",
+  "trackingBarStale": "Posição antiga ou sem sinal",
+  "sheetShowMap": "Ver mapa",
+  "sheetShowPanel": "Mostrar painel",
+  "sheetHandleHint": "Toque para expandir ou recolher",
+  "plannerClear": "Limpar",
+  "plannerHeaderSubtitle": "De ponto a ponto · funciona sem internet",
+  "sheetSummaryStops": "Pontos e chegadas",
+  "sheetSummaryStop": "Ponto {code} · {lines}",
+  "@sheetSummaryStop": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetSummaryPlan": "Origem e destino",
+  "sheetSummaryLines": "Catálogo de linhas",
+  "sheetSummaryLine": "Linha {line}",
+  "@sheetSummaryLine": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetSummarySaved": "Favoritos e recentes",
+  "sheetSummaryTracking": "Acompanhamento do ônibus",
+  "nearbyButton": "Perto de mim",
+  "nearbyLocating": "Procurando sua posição…",
+  "nearbyHint": "Usa sua localização só agora, no aparelho: ela não é guardada nem enviada.",
+  "nearbyTitle": "Perto de você",
+  "nearbyRefresh": "Atualizar",
+  "nearbyImprecise": "Posição aproximada (± {meters} m). Confira no mapa.",
+  "@nearbyImprecise": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "nearbyEmpty": "Nenhum ponto do cadastro a até 1 km de você.",
+  "nearbyDistance": "{meters} m em linha reta",
+  "@nearbyDistance": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "nearbyStraightLine": "Distâncias em linha reta: o caminho a pé pode ser maior.",
+  "nearbyDenied": "Sem permissão de localização. Você pode buscar o ponto pelo código, rua ou bairro.",
+  "nearbyDeniedForever": "A localização está bloqueada para o BusãoGyn. Para usar, libere nos ajustes do aparelho.",
+  "nearbyServiceOff": "A localização do aparelho está desligada.",
+  "nearbyTimeout": "Não deu para obter sua posição a tempo. Tente de novo, de preferência em local aberto.",
+  "nearbyUnavailable": "Localização indisponível neste aparelho ou navegador.",
+  "nearbyOpenSettings": "Abrir ajustes",
+  "shareCopied": "Texto copiado para compartilhar.",
+  "shareUnavailable": "Não foi possível compartilhar neste aparelho ou navegador.",
+  "shareStop": "Ponto de ônibus {code}",
+  "@shareStop": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFooter": "Enviado pelo BusãoGyn (app independente, não oficial).",
+  "shareLine": "Linha {line} — {name}",
+  "@shareLine": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareCatalogNote": "Dados de cadastro; confira horários e itinerário antes de sair.",
+  "shareTripTitle": "Viagem de ônibus (estimativa): {from} → {to}",
+  "@shareTripTitle": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTripLeg": "{step}. Linha {line}: embarque em {from}, desça em {to}",
+  "@shareTripLeg": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "line": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTripNote": "Estimativa a partir do cadastro, não é itinerário oficial. Confira antes de sair.",
+  "shareStopAction": "Compartilhar ponto",
+  "shareLineAction": "Compartilhar linha",
+  "shareTripAction": "Compartilhar viagem",
+  "tripSave": "Salvar viagem",
+  "tripSaved": "Viagem salva",
+  "tripSavedNotice": "Viagem salva em Salvos.",
+  "tripsLimit": "Você já tem {count} viagens salvas. Remova uma para salvar outra.",
+  "@tripsLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripMissingStop": "Um ponto desta viagem não está no cadastro atual.",
+  "savedTripsTitle": "Viagens",
+  "tripRenameTitle": "Nome da viagem",
+  "tripRenameSave": "Salvar",
+  "tripMenu": "Opções da viagem",
+  "tripRename": "Renomear",
+  "tripRemove": "Remover",
+  "catalogSearchApproximate": "Nada exato: mostrando nomes parecidos (um erro de digitação).",
+  "nearbyDeniedBrowser": "A localização está bloqueada para este site. Libere nas permissões do navegador.",
+  "nearbySummary": "Perto de você · {count, plural, =0{nenhum ponto} =1{1 ponto} other{{count} pontos}}",
+  "@nearbySummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seenLinesHeader": "Linhas dos pontos que você consultou",
+  "seenLinesEmptyTitle": "Nenhuma linha por aqui ainda.",
+  "seenLinesEmptyBody": "Consulte um ponto: as linhas que passam por ele aparecem aqui, com as próximas chegadas."
 }

@@ -7,8 +7,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/map_config.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/location/location_service.dart';
+import '../../../../core/share/share_text.dart';
 import '../../../../core/theme/busao_tokens.dart';
 import '../../../../core/ui/busao_components.dart';
+import '../../../catalog/domain/network_geojson.dart';
+import '../../../catalog/domain/route_geometry.dart';
+import '../../../catalog/domain/route_match.dart';
+import '../../../catalog/domain/stop_sequence.dart';
+import '../../../catalog/domain/transit_catalog.dart';
+import '../../../catalog/domain/trip_planner.dart';
+import '../../../catalog/presentation/catalog_access.dart';
+import '../../../catalog/presentation/catalog_schedule_widgets.dart';
+import '../../../catalog/presentation/catalog_widgets.dart';
+import '../../../catalog/presentation/nearby_widgets.dart';
+import '../../../catalog/presentation/share_texts.dart';
+import '../../../catalog/presentation/trip_planner_widgets.dart';
 import '../../../saved_stops/domain/saved_stop.dart';
 import '../../../saved_stops/presentation/cubit/saved_stops_cubit.dart';
 import '../../../saved_stops/presentation/widgets/saved_stops_widgets.dart';
@@ -24,6 +38,7 @@ import '../widgets/search_header.dart';
 import '../widgets/secondary_vehicle_callout.dart';
 import '../widgets/settings_panel.dart';
 import '../widgets/tracked_vehicle_map.dart';
+import '../widgets/tracking_bar.dart';
 import '../widgets/tracking_card.dart';
 
 /// Home map-first: o mapa ocupa a tela inteira e tudo flutua sobre ele —
@@ -31,26 +46,39 @@ import '../widgets/tracking_card.dart';
 /// celular, coluna central em telas largas) e o dock com Linhas, Pontos,
 /// Favoritos e Meu ônibus, com Ajustes na TopBar.
 class StopArrivalsPage extends StatefulWidget {
-  const StopArrivalsPage({this.mapBuilder, this.clock, super.key});
+  const StopArrivalsPage({
+    this.mapBuilder,
+    this.clock,
+    this.locationService = const DeviceLocationService(),
+    super.key,
+  });
 
   final VehicleMapBuilder? mapBuilder;
   final DateTime Function()? clock;
+  final LocationService locationService;
 
   @override
   State<StopArrivalsPage> createState() => _StopArrivalsPageState();
 }
 
 /// Posições dos elementos flutuantes para um tamanho de tela.
+///
+/// Celular: tudo numa coluna sobre o mapa, com o painel como bottom sheet.
+/// Tablet e desktop ([wide]): coluna lateral à esquerda (cabeçalho, painel de
+/// altura inteira, barra de acompanhamento e dock) e o mapa livre à direita.
 class _Geometry {
-  _Geometry(MediaQueryData media, {int dockItems = 3})
+  _Geometry(MediaQueryData media, {int dockItems = 3, bool trackingBar = false})
     : size = media.size,
       safe = media.padding,
       wide = media.size.width >= Breakpoints.panel {
+    // Margens laterais seguras: em paisagem, o recorte da câmera (notch/ilha)
+    // fica de um dos lados e cobriria o painel.
+    final usable = size.width - safe.left - safe.right - Chrome.gutter * 2;
     final columnWidth = wide
-        ? math.min(Chrome.column, size.width - Chrome.gutter * 2)
-        : size.width - Chrome.gutter * 2;
-    left = wide ? (size.width - columnWidth) / 2 : Chrome.gutter;
-    width = columnWidth;
+        ? (size.width * 0.38).clamp(Chrome.sidePanelMin, Chrome.sidePanelMax)
+        : usable;
+    left = Chrome.gutter + safe.left;
+    width = math.min(columnWidth, usable);
     top = safe.top + Space.sm;
     headerHeight = Chrome.headerHeight(media.textScaler);
     dockLayout = Chrome.dockLayout(
@@ -62,11 +90,21 @@ class _Geometry {
     headerBottom = headerTop + headerHeight;
     dockBottom = math.max(safe.bottom, Space.xs) + Space.xs;
     dockTop = size.height - dockBottom - dockLayout.height;
-    panelBottom = size.height - dockTop + Space.xs;
+    barTop = trackingBar ? dockTop - Space.xs - Chrome.trackingBar : null;
+    // Celular com teclado aberto: o painel termina acima dele. Antes a lista
+    // seguia por baixo do teclado e o campo focado (planejador) sumia.
+    final keyboard = wide ? 0.0 : media.viewInsets.bottom + Space.xs;
+    panelBottom = math.max(
+      size.height - (barTop ?? dockTop) + Space.xs,
+      keyboard,
+    );
   }
 
   /// Faixa de mapa que sempre sobra sob o cabeçalho com o painel aberto.
   static const mapBand = 56.0;
+
+  /// Topo da barra de acompanhamento, quando visível.
+  late final double? barTop;
 
   final Size size;
   final EdgeInsets safe;
@@ -84,8 +122,9 @@ class _Geometry {
   /// Distância da base da tela até a base do painel (acima do dock).
   late final double panelBottom;
 
-  /// Topo máximo do painel.
-  double get panelTop => headerBottom + mapBand;
+  /// Topo máximo do painel (no painel lateral não há faixa de mapa a
+  /// preservar: o mapa fica ao lado).
+  double get panelTop => headerBottom + (wide ? Space.xs : mapBand);
 
   /// Altura disponível para o painel.
   double get panelArea => size.height - panelBottom - panelTop;
@@ -95,15 +134,15 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
     with WidgetsBindingObserver {
   static const _sheetMid = 0.56;
   static const _sheetMax = 1.0;
-  static const _sheetMinPixels = 132.0;
+
+  /// Recolhido: só a alça e a linha de resumo do painel.
+  static const _sheetMinPixels = _SheetTop.height + Space.xxs;
 
   final _stopController = TextEditingController();
   final _searchFocus = FocusNode();
   final _sheetController = DraggableScrollableController();
   final _sheetExtent = ValueNotifier<double>(_sheetMid);
 
-  /// Altura real do painel em telas largas (para a câmera e a atribuição).
-  final _panelHeight = ValueNotifier<double>(0);
   final _follow = MapFollowController();
 
   /// Pontos (ou Chegadas, no dock atual) é o destino inicial.
@@ -129,6 +168,254 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
   /// só quando ela der certo (v2).
   String? _pendingRecord;
 
+  /// Catálogo oficial ligado (só em desenvolvimento); `null` = como antes.
+  TransitCatalog? get _catalog => context.catalog;
+
+  /// Ponto escolhido no catálogo, com detalhes à vista (antes das chegadas).
+  String? _previewStop;
+
+  /// Último texto enviado como busca de chegadas; enquanto o campo mostra
+  /// esse mesmo texto, o painel mostra o resultado da consulta, não a lista
+  /// do catálogo.
+  String? _submittedQuery;
+
+  /// Aba Linhas com catálogo: busca e linha aberta.
+  final _linesQuery = TextEditingController();
+  String? _openLine;
+
+  /// Rede no mapa (só com catálogo): coleções reaproveitadas entre builds.
+  NetworkOverlayBuilder? _networkBuilder;
+  NetworkOverlayBuilder? get _network {
+    final catalog = _catalog;
+    if (catalog == null) return null;
+    final builder = _networkBuilder;
+    if (builder != null && identical(builder.catalog, catalog)) return builder;
+    return _networkBuilder = NetworkOverlayBuilder(catalog);
+  }
+
+  /// Planejador de viagens (só com catálogo); estado sobrevive à troca de aba.
+  TripPlannerController? _plannerController;
+  TripPlannerController? get _planner {
+    final catalog = _catalog;
+    if (catalog == null) return null;
+    final current = _plannerController;
+    if (current != null && identical(current.catalog, catalog)) return current;
+    current?.removeListener(_onPlannerChanged);
+    return _plannerController = TripPlannerController(catalog)
+      ..addListener(_onPlannerChanged);
+  }
+
+  TripOption? _shownPlan;
+  (String?, String?) _plannerEnds = (null, null);
+
+  /// "Perto de mim" (só com catálogo): a posição vive só aqui, em memória.
+  NearbyController? _nearbyController;
+  NearbyController? get _nearby {
+    final catalog = _catalog;
+    if (catalog == null) return null;
+    final current = _nearbyController;
+    if (current != null && identical(current.catalog, catalog)) return current;
+    current?.removeListener(_onNearbyChanged);
+    return _nearbyController = NearbyController(catalog, widget.locationService)
+      ..addListener(_onNearbyChanged);
+  }
+
+  /// Posição encontrada: o mapa mostra você e os pontos mais perto.
+  void _onNearbyChanged() {
+    if (!mounted) return;
+    final nearby = _nearbyController!;
+    setState(() {});
+    final me = nearby.fix?.position;
+    if (nearby.status != NearbyStatus.located || me == null) return;
+    final around = [
+      me,
+      for (final near in nearby.stops.take(4)) ?stopPosition(near.stop),
+    ];
+    if (around.length == 1) {
+      setState(() => _focus = MapFocus.point(++_focusSerial, me));
+    } else {
+      unawaited(
+        _frame(
+          GeoBounds.of(around),
+          stillWanted: () => identical(nearby.fix?.position, me),
+        ),
+      );
+    }
+  }
+
+  /// Alternativa escolhida: sai o trajeto de linha, entra a viagem
+  /// enquadrada.
+  void _onPlannerChanged() {
+    if (!mounted) return;
+    final planner = _plannerController!;
+    final option = planner.active ? planner.selectedOption : null;
+    final collapse = planner.selectionByUser;
+    // Origem/destino recém-escolhidos: o mapa vai até o ponto.
+    final ends = (planner.origin, planner.destination);
+    final changed = ends.$1 != _plannerEnds.$1
+        ? ends.$1
+        : ends.$2 != _plannerEnds.$2
+        ? ends.$2
+        : null;
+    _plannerEnds = ends;
+    if (changed != null && option == null) _focusOnStop(changed);
+    final reframe = planner.selectionSerial != _planSelectionSerial;
+    _planSelectionSerial = planner.selectionSerial;
+    setState(() {
+      if (!identical(option, _shownPlan) || (reframe && option != null)) {
+        _shownPlan = option;
+        if (option != null) {
+          _routeLine = null;
+          _routeShape = null;
+          unawaited(
+            _frame(
+              tripBounds(option),
+              stillWanted: () => identical(_shownPlan, option),
+              // Escolha do passageiro: prioriza o mapa. A 1ª alternativa,
+              // escolhida pela busca, não esconde a lista.
+              collapse: collapse,
+            ),
+          );
+        }
+      }
+    });
+  }
+
+  /// Toque num ponto do mapa: preenche o campo do planejador, se ele estiver
+  /// esperando; senão abre o ponto.
+  void _onMapStopTap(String code) {
+    if (_planner?.pickFromMap(code) ?? false) {
+      _focusOnStop(code);
+      return;
+    }
+    _openPreview(code);
+  }
+
+  /// Trajeto oficial mostrado no mapa (linha + Placemark).
+  String? _routeLine;
+  String? _routeShape;
+
+  /// Último pedido de câmera (ponto ou trajeto); o serial distingue pedidos.
+  MapFocus? _focus;
+  int _focusSerial = 0;
+
+  /// Leva o mapa ao ponto do catálogo, se ele tiver coordenada.
+  void _focusOnStop(String code) {
+    final stop = _catalog?.stop(code);
+    final position = stop == null ? null : stopPosition(stop);
+    if (position == null) return;
+    setState(() => _focus = MapFocus.point(++_focusSerial, position));
+  }
+
+  /// Mostra um trajeto oficial no mapa e enquadra a geometria. Com
+  /// [collapse] (escolha explícita de Ida/Volta), recolhe o painel.
+  Future<void> _showRoute(String shapeId, {bool collapse = false}) async {
+    final catalog = _catalog;
+    if (catalog == null) return;
+    final shape = catalog.shapes.where((s) => s.id == shapeId).firstOrNull;
+    if (shape == null) return;
+    setState(() {
+      _routeLine = shape.lineId;
+      _routeShape = shape.id;
+    });
+    await _frame(
+      GeoBounds.of(shape.points),
+      stillWanted: () => _routeShape == shape.id,
+      collapse: collapse,
+    );
+  }
+
+  /// Enquadra [bounds] depois de o painel se acomodar (ele baixa ou encolhe
+  /// com um trajeto/viagem no mapa; senão o enquadramento caberia numa
+  /// faixa mínima).
+  Future<void> _frame(
+    GeoBounds bounds, {
+    required bool Function() stillWanted,
+    bool collapse = false,
+  }) async {
+    final target = collapse ? _sheetMinSize : _sheetMid;
+    if (_sheetExtent.value > target + 0.01) {
+      _animateSheet(target);
+      // Sem await: se o conteúdo do painel troca no meio, a animação é
+      // cancelada e o futuro dela nunca completa (o enquadramento ficaria
+      // para sempre esperando).
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      if (!mounted) return;
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !stillWanted()) return;
+    setState(() => _focus = MapFocus.bounds(++_focusSerial, bounds));
+  }
+
+  /// Volta ao mapa normal (sem trajeto).
+  void _clearRoute() => setState(() {
+    _routeLine = null;
+    _routeShape = null;
+  });
+
+  /// Abre (ou fecha) o detalhe de uma linha; ao abrir, mostra o trajeto da
+  /// variante principal (ida, se houver).
+  void _openLineDetail(String? lineId) {
+    setState(() => _openLine = lineId);
+    final catalog = _catalog;
+    if (lineId == null || catalog == null) {
+      _clearRoute();
+      return;
+    }
+    final shapes = catalog.shapesOf(lineId);
+    if (shapes.isEmpty) {
+      _clearRoute();
+      return;
+    }
+    final principal = catalog
+        .variantsOf(lineId)
+        .where((v) => v.characteristic == 'Principal')
+        .map((v) => v.id)
+        .toSet();
+    final ordered = [...shapes]
+      ..sort((a, b) {
+        final pa = principal.contains(a.variantId) ? 0 : 1;
+        final pb = principal.contains(b.variantId) ? 0 : 1;
+        if (pa != pb) return pa - pb;
+        final va = a.variantId.compareTo(b.variantId);
+        if (va != 0) return va;
+        return (a.direction ?? 'z').compareTo(b.direction ?? 'z');
+      });
+    unawaited(_showRoute(ordered.first.id));
+  }
+
+  /// Abre a linha de um trajeto já com ele no mapa (contexto do ponto no
+  /// itinerário estimado).
+  void _openRoute(String shapeId) {
+    final shape = _catalog?.shape(shapeId);
+    if (shape == null) return;
+    setState(() => _openLine = shape.lineId);
+    _select(HomeTab.lines);
+    unawaited(_showRoute(shapeId));
+  }
+
+  /// Associação experimental do ônibus acompanhado a um trajeto oficial.
+  RouteMatch? _routeMatch(StopArrivalsState state) {
+    final catalog = _catalog;
+    if (catalog == null || state is! StopArrivalsLoaded) return null;
+    final tracking = state.tracking;
+    if (tracking == null) return null;
+    final snapshot = tracking.vehicle;
+    final vehicle = snapshot?.data;
+    // Posição antiga ou com falha não vale como atual: nada é desenhado.
+    final outdated =
+        (snapshot?.stale ?? false) || tracking.phase != TrackingPhase.active;
+    return matchTrackedRoute(
+      catalog: catalog,
+      routeId: vehicle?.routeId,
+      routeName: vehicle?.routeName,
+      destination: vehicle?.destination,
+      position: outdated ? null : vehicle?.position,
+      trail: tracking.movement.observedTrail,
+    );
+  }
+
   DateTime Function() get _clock => widget.clock ?? DateTime.now;
 
   @override
@@ -150,7 +437,11 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
         cubit.resume();
         vehicles.resume();
         return;
+      // Inativo ainda está à vista: no Web é só a janela sem foco (outro
+      // monitor, outra janela); no celular é passageiro (central de
+      // controle) e sempre passa por "hidden" antes de sair da tela.
       case AppLifecycleState.inactive:
+        return;
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
@@ -164,16 +455,27 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _stopController.dispose();
+    _linesQuery.dispose();
     _searchFocus.dispose();
     _sheetController.dispose();
     _sheetExtent.dispose();
-    _panelHeight.dispose();
+    _plannerController
+      ?..removeListener(_onPlannerChanged)
+      ..dispose();
+    _nearbyController
+      ?..removeListener(_onNearbyChanged)
+      ..dispose();
     _follow.dispose();
     super.dispose();
   }
 
   void _search() {
     FocusScope.of(context).unfocus();
+    final text = _stopController.text.trim();
+    // Com catálogo, texto (rua, bairro…) é busca local: a lista já está no
+    // painel e nada vai para a API.
+    if (_catalog != null && !RegExp(r'^\d+$').hasMatch(text)) return;
+    _submittedQuery = text;
     final cubit = context.read<StopArrivalsCubit>();
     // Com um ponto na tela, a busca só fecha quando der certo (ver
     // _onStateChanged); se falhar, o campo continua com o aviso.
@@ -189,6 +491,8 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
   /// consulta já está em andamento, só mostra Pontos (nada de consulta em
   /// duplicidade); a geração do cubit descarta respostas de buscas antigas.
   void _openStop(String code) {
+    if (_previewStop != null) setState(() => _previewStop = null);
+    _focusOnStop(code);
     final state = context.read<StopArrivalsCubit>().state;
     final inFlight =
         (state is StopArrivalsLoading && state.stopId == code) ||
@@ -197,6 +501,48 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
     if (inFlight) return;
     _stopController.text = code;
     _search();
+  }
+
+  /// Salva (ou tira das salvas) a origem → destino do planejador.
+  Future<void> _toggleSavedTrip(bool saved) async {
+    final planner = _planner;
+    if (planner == null) return;
+    final cubit = context.read<SavedStopsCubit>();
+    final from = planner.origin, to = planner.destination;
+    if (saved) {
+      if (from != null && to != null) await cubit.removeTrip(from, to);
+      return;
+    }
+    final result = await cubit.saveTrip(from, to);
+    if (!mounted) return;
+    final message = switch (result) {
+      TripSaveResult.saved => l10n.tripSavedNotice,
+      TripSaveResult.limitReached => l10n.tripsLimit(defaultSavedTripsLimit),
+      _ => null,
+    };
+    if (message == null) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Abre uma viagem salva: o itinerário é recalculado agora, com o catálogo
+  /// atual. Ponto que sumiu do catálogo vira aviso, não uma rota inventada.
+  void _openTrip(SavedTrip trip) {
+    final catalog = _catalog;
+    final planner = _planner;
+    if (catalog == null || planner == null) return;
+    if (catalog.stop(trip.from) == null || catalog.stop(trip.to) == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.tripMissingStop)));
+      return;
+    }
+    _select(HomeTab.plan);
+    planner
+      ..set(PlannerField.origin, trip.from)
+      ..set(PlannerField.destination, trip.to)
+      ..search();
   }
 
   Future<void> _toggleFavorite(String code) async {
@@ -247,6 +593,24 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
       _pendingRecord = null;
       unawaited(context.read<SavedStopsCubit>().recordQuery(pending));
     }
+  }
+
+  /// Mostra os detalhes de um ponto do catálogo (offline), sem consultar a API.
+  void _openPreview(String code) {
+    FocusScope.of(context).unfocus();
+    setState(() => _previewStop = code);
+    _select(HomeTab.stop);
+    _focusOnStop(code);
+  }
+
+  /// Fecha os detalhes e volta à busca, com o texto que estava no campo.
+  void _closePreview() {
+    setState(() {
+      _previewStop = null;
+      if (context.read<StopArrivalsCubit>().state is StopArrivalsLoaded) {
+        _searching = true;
+      }
+    });
   }
 
   void _searchExample(String stopId) {
@@ -322,19 +686,77 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
     }
     if (tab != HomeTab.stop) FocusScope.of(context).unfocus();
     if (_tab != tab) setState(() => _tab = tab);
+    // A viagem planejada só fica no mapa com Planejar aberto; origem,
+    // destino e resultados continuam guardados.
+    _planner?.setActive(tab == HomeTab.plan);
     context.read<StopArrivalsCubit>().setArrivalsVisible(tab == HomeTab.stop);
     if (_sheetExtent.value < _sheetMid - 0.01) _animateSheet(_sheetMid);
   }
 
+  /// Fração do painel recolhido (alça + resumo), conforme a tela atual.
+  double _sheetMinSize = 0.12;
+
+  /// Teclado aberto no último build (celular).
+  bool _keyboardOpen = false;
+
+  /// Rolagem da lista do painel (a alça e o resumo ficam no topo dela).
+  ScrollController? _sheetScroll;
+
+  /// Último "Ver no mapa" já enquadrado.
+  int _planSelectionSerial = 0;
+
   void _animateSheet(double size) {
     if (!_sheetController.isAttached) return;
+    // Recolhido só mostra o começo da lista: volta ao topo para a alça e o
+    // resumo ficarem à vista (senão sobrava um pedaço cortado de um cartão).
+    final scroll = _sheetScroll;
+    if (size <= _sheetMinSize + 0.01 &&
+        scroll != null &&
+        scroll.hasClients &&
+        scroll.offset > 0) {
+      scroll.jumpTo(0);
+    }
+    final duration = motion(context, const Duration(milliseconds: 280));
+    // animateTo não aceita duração zero (movimento reduzido): salta direto.
+    if (duration == Duration.zero) return _sheetController.jumpTo(size);
     unawaited(
       _sheetController.animateTo(
         size,
-        duration: const Duration(milliseconds: 280),
+        duration: duration,
         curve: Curves.easeOutCubic,
       ),
     );
+  }
+
+  /// Alça e botão do painel: recolhido ↔ intermediário ↔ expandido.
+  void _toggleSheet({bool toMap = false}) {
+    final extent = _sheetExtent.value;
+    if (toMap || extent > _sheetMid + 0.01) {
+      _animateSheet(toMap ? _sheetMinSize : _sheetMid);
+    } else if (extent < _sheetMid - 0.01) {
+      _animateSheet(_sheetMid);
+    } else {
+      _animateSheet(_sheetMax);
+    }
+  }
+
+  /// Voltar (gesto ou botão do sistema): desfaz o contexto mais recente antes
+  /// de sair do app.
+  bool get _canExit =>
+      _tab == HomeTab.stop &&
+      _previewStop == null &&
+      !_searching &&
+      _routeLine == null;
+
+  void _handleBack() {
+    if (_previewStop != null) return _closePreview();
+    if (_searching) return _cancelSearch();
+    if (_tab == HomeTab.lines && _openLine != null) {
+      return _openLineDetail(null);
+    }
+    if (_tab == HomeTab.settings) return _closeSettings();
+    if (_tab != HomeTab.stop) return _select(HomeTab.stop);
+    if (_routeLine != null) _clearRoute();
   }
 
   /// Entrega ao coordenador de ônibus do mapa o que as chegadas já sabem.
@@ -387,156 +809,277 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
 
   @override
   Widget build(BuildContext context) {
-    final geometry = _Geometry(MediaQuery.of(context), dockItems: 4);
+    final tracking = context.select<StopArrivalsCubit, bool>(
+      (c) =>
+          c.state is StopArrivalsLoaded &&
+          (c.state as StopArrivalsLoaded).tracking != null,
+    );
+    final showBar = tracking && _tab != HomeTab.tracking;
+    final media = MediaQuery.of(context);
+    // Ao abrir o teclado num campo do painel (celular), o painel vai à altura
+    // máxima: acima do teclado cabem o campo e as primeiras sugestões.
+    final keyboardOpen = media.viewInsets.bottom > 0;
+    if (keyboardOpen != _keyboardOpen) {
+      _keyboardOpen = keyboardOpen;
+      if (keyboardOpen && _sheetExtent.value < _sheetMax - 0.01) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _keyboardOpen) _animateSheet(_sheetMax);
+        });
+      }
+    }
+    final geometry = _Geometry(
+      media,
+      dockItems: _catalog == null ? 3 : 4,
+      trackingBar: showBar,
+    );
+    _sheetMinSize = _sheetMinFor(geometry);
     final styles = MapConfig.styles;
     final brightness = Theme.of(context).brightness;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      body: BlocListener<StopArrivalsCubit, StopArrivalsState>(
-        listener: _onStateChanged,
-        child: Stack(
-          children: [
-            // Índice 0 fixo em ambos os layouts: o mapa nunca é recriado por
-            // estado do Cubit, por aba, por arrastar o sheet, por tema ou por
-            // redimensionar.
-            Positioned.fill(
-              child: ListenableBuilder(
-                listenable: Listenable.merge([_sheetExtent, _panelHeight]),
-                builder: (context, _) => _MapBinding(
-                  mapBuilder: widget.mapBuilder,
-                  styleString: styles.forBrightness(brightness),
-                  fallbackStyleString: styles.fallback,
-                  followController: _follow,
-                  layout: _mapLayout(geometry),
-                  onSecondaryTap: (number) =>
-                      setState(() => _selectedSecondary = number),
-                  onTrackedTap: _showTrackedDetails,
-                  onMapTap: () {
-                    if (_selectedSecondary != null) {
-                      setState(() => _selectedSecondary = null);
-                    }
-                  },
-                ),
-              ),
-            ),
-            if (geometry.wide)
-              Positioned(
-                key: const ValueKey('column-panel'),
-                left: geometry.left,
-                width: geometry.width,
-                bottom: geometry.panelBottom,
-                top: geometry.panelTop,
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: _SizeReporter(
-                    onHeight: (height) => _panelHeight.value = height,
-                    child: _ColumnPanel(child: _panelContent()),
+    return PopScope(
+      canPop: _canExit,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBack();
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: BlocListener<StopArrivalsCubit, StopArrivalsState>(
+          listener: _onStateChanged,
+          child: Stack(
+            children: [
+              // Índice 0 fixo em ambos os layouts: o mapa nunca é recriado por
+              // estado do Cubit, por aba, por arrastar o sheet, por tema ou por
+              // redimensionar.
+              Positioned.fill(
+                child: ListenableBuilder(
+                  listenable: _sheetExtent,
+                  builder: (context, _) => _MapBinding(
+                    mapBuilder: widget.mapBuilder,
+                    styleString: styles.forBrightness(brightness),
+                    fallbackStyleString: styles.fallback,
+                    followController: _follow,
+                    layout: _mapLayout(geometry),
+                    onSecondaryTap: (number) =>
+                        setState(() => _selectedSecondary = number),
+                    onTrackedTap: _showTrackedDetails,
+                    onMapTap: () {
+                      if (_selectedSecondary != null) {
+                        setState(() => _selectedSecondary = null);
+                      }
+                    },
+                    network: _network,
+                    previewStopId: _previewStop,
+                    routeLineId: _routeLine,
+                    routeShapeId: _routeShape,
+                    focus: _focus,
+                    plan: _shownPlan,
+                    me: _nearbyController?.fix?.position,
+                    onStopTap: _onMapStopTap,
                   ),
                 ),
-              )
-            else
+              ),
+              if (geometry.wide)
+                Positioned(
+                  key: const ValueKey('column-panel'),
+                  left: geometry.left,
+                  width: geometry.width,
+                  bottom: geometry.panelBottom,
+                  top: geometry.panelTop,
+                  child: _ColumnPanel(child: _panelContent()),
+                )
+              else
+                Positioned(
+                  key: const ValueKey('sheet'),
+                  left: geometry.left,
+                  width: geometry.width,
+                  top: geometry.panelTop,
+                  bottom: geometry.panelBottom,
+                  child: NotificationListener<DraggableScrollableNotification>(
+                    onNotification: (notification) {
+                      _sheetExtent.value = notification.extent;
+                      return false;
+                    },
+                    child: DraggableScrollableSheet(
+                      controller: _sheetController,
+                      initialChildSize: _sheetMid,
+                      minChildSize: _sheetMinSize,
+                      maxChildSize: _sheetMax,
+                      snap: true,
+                      snapSizes: const [_sheetMid],
+                      builder: (context, scroll) => _SheetSurface(
+                        scrollController: _sheetScroll = scroll,
+                        // O resumo acompanha o estado das chegadas (carregando,
+                        // erro, carregado) sem depender de outro rebuild.
+                        top: BlocBuilder<StopArrivalsCubit, StopArrivalsState>(
+                          builder: (context, _) =>
+                              ValueListenableBuilder<double>(
+                                valueListenable: _sheetExtent,
+                                builder: (context, extent, _) => _SheetTop(
+                                  summary: _sheetSummary(),
+                                  collapsed: extent <= _sheetMinSize + 0.02,
+                                  onToggle: _toggleSheet,
+                                  onShowMap: () => _toggleSheet(toMap: true),
+                                ),
+                              ),
+                        ),
+                        child: _panelContent(),
+                      ),
+                    ),
+                  ),
+                ),
               Positioned(
-                key: const ValueKey('sheet'),
+                key: const ValueKey('top-bar'),
                 left: geometry.left,
                 width: geometry.width,
-                top: geometry.panelTop,
-                bottom: geometry.panelBottom,
-                child: NotificationListener<DraggableScrollableNotification>(
-                  onNotification: (notification) {
-                    _sheetExtent.value = notification.extent;
-                    return false;
-                  },
-                  child: DraggableScrollableSheet(
-                    controller: _sheetController,
-                    initialChildSize: _sheetMid,
-                    minChildSize: _sheetMinFor(geometry),
-                    maxChildSize: _sheetMax,
-                    snap: true,
-                    snapSizes: const [_sheetMid],
-                    builder: (context, scroll) => _SheetSurface(
-                      scrollController: scroll,
-                      child: _panelContent(),
+                top: geometry.top,
+                child: BlocBuilder<StopArrivalsCubit, StopArrivalsState>(
+                  builder: (context, state) => PeriodicRebuild(
+                    builder: (context) => TopBar(
+                      status: liveStatus(state, _clock()),
+                      onSettings: _toggleSettings,
+                      settingsSelected: _tab == HomeTab.settings,
                     ),
                   ),
                 ),
               ),
-            Positioned(
-              key: const ValueKey('top-bar'),
-              left: geometry.left,
-              width: geometry.width,
-              top: geometry.top,
-              child: BlocBuilder<StopArrivalsCubit, StopArrivalsState>(
-                builder: (context, state) => PeriodicRebuild(
-                  builder: (context) => TopBar(
-                    status: liveStatus(state, _clock()),
-                    onSettings: _toggleSettings,
-                    settingsSelected: _tab == HomeTab.settings,
-                  ),
+              Positioned(
+                key: const ValueKey('header'),
+                left: geometry.left,
+                width: geometry.width,
+                top: geometry.headerTop,
+                child: _header(),
+              ),
+              Positioned(
+                key: const ValueKey('secondary-callout'),
+                // Tela larga: no mapa, ao lado do painel lateral.
+                left: geometry.wide
+                    ? geometry.left + geometry.width + Chrome.gutter
+                    : geometry.left,
+                width: geometry.wide
+                    ? math.min(
+                        380,
+                        geometry.size.width -
+                            geometry.left -
+                            geometry.width -
+                            geometry.safe.right -
+                            Chrome.gutter * 2,
+                      )
+                    : geometry.width,
+                top: geometry.wide
+                    ? geometry.top
+                    : geometry.headerBottom + Space.xs,
+                child: BlocBuilder<MapVehiclesCubit, MapVehiclesState>(
+                  builder: (context, state) {
+                    final number = _selectedSecondary;
+                    final vehicle = number == null
+                        ? null
+                        : state.byNumber(number);
+                    if (vehicle == null) return const SizedBox.shrink();
+                    return SecondaryVehicleCallout(
+                      vehicle: vehicle,
+                      onTrack: () => _trackSecondary(vehicle.vehicleNumber),
+                      onClose: () => setState(() => _selectedSecondary = null),
+                    );
+                  },
                 ),
               ),
-            ),
-            Positioned(
-              key: const ValueKey('header'),
-              left: geometry.left,
-              width: geometry.width,
-              top: geometry.headerTop,
-              child: _header(),
-            ),
-            Positioned(
-              key: const ValueKey('secondary-callout'),
-              left: geometry.left,
-              width: geometry.width,
-              top: geometry.headerBottom + Space.xs,
-              child: BlocBuilder<MapVehiclesCubit, MapVehiclesState>(
-                builder: (context, state) {
-                  final number = _selectedSecondary;
-                  final vehicle = number == null
-                      ? null
-                      : state.byNumber(number);
-                  if (vehicle == null) return const SizedBox.shrink();
-                  return SecondaryVehicleCallout(
-                    vehicle: vehicle,
-                    onTrack: () => _trackSecondary(vehicle.vehicleNumber),
-                    onClose: () => setState(() => _selectedSecondary = null),
-                  );
-                },
-              ),
-            ),
-            Positioned(
-              key: const ValueKey('dock'),
-              left: geometry.left,
-              width: geometry.width,
-              bottom: geometry.dockBottom,
-              child: BlocSelector<StopArrivalsCubit, StopArrivalsState, bool>(
-                selector: (state) =>
-                    state is StopArrivalsLoaded && state.tracking != null,
-                builder: (context, trackingActive) => NavDock(
+              if (geometry.barTop case final barTop?)
+                Positioned(
+                  key: const ValueKey('tracking-bar-slot'),
+                  left: geometry.left,
+                  width: geometry.width,
+                  top: barTop,
+                  child: BlocBuilder<StopArrivalsCubit, StopArrivalsState>(
+                    builder: (context, state) => switch (state) {
+                      StopArrivalsLoaded(:final tracking?) => TrackingBar(
+                        state: state,
+                        tracking: tracking,
+                        onOpen: () => _select(HomeTab.tracking),
+                        onStop: _stopTracking,
+                      ),
+                      _ => const SizedBox.shrink(),
+                    },
+                  ),
+                ),
+              Positioned(
+                key: const ValueKey('dock'),
+                left: geometry.left,
+                width: geometry.width,
+                bottom: geometry.dockBottom,
+                child: NavDock(
                   selected: _tab,
                   onSelected: _select,
-                  trackingActive: trackingActive,
+                  showPlan: _catalog != null,
                   layout: geometry.dockLayout,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  /// Resumo de uma linha no topo do painel (sempre visível, mesmo
+  /// recolhido). Não repete o rótulo do dock: diz o que o painel contém.
+  String _sheetSummary() {
+    final state = context.read<StopArrivalsCubit>().state;
+    return switch (_tab) {
+      // O cabeçalho já diz "Ponto X": o resumo diz onde ele fica.
+      HomeTab.stop when _previewStop != null =>
+        _catalog?.stop(_previewStop)?.address ?? l10n.sheetSummaryStops,
+      HomeTab.stop => switch (state) {
+        StopArrivalsLoaded(:final stopId, :final arrivals) =>
+          l10n.sheetSummaryStop(stopId, l10n.linesCount(arrivals.data.length)),
+        StopArrivalsLoading(:final stopId?) => l10n.sheetSummaryStop(
+          stopId,
+          l10n.queryingArrivals,
+        ),
+        _ when _nearbyController?.status == NearbyStatus.located =>
+          l10n.nearbySummary(_nearbyController!.stops.length),
+        _ => l10n.sheetSummaryStops,
+      },
+      HomeTab.plan => switch (_planner?.plan) {
+        final plan? when plan.options.isNotEmpty => l10n.plannerResultsTitle(
+          plan.options.length,
+        ),
+        _ => l10n.sheetSummaryPlan,
+      },
+      HomeTab.lines =>
+        _openLine == null
+            ? l10n.sheetSummaryLines
+            : l10n.sheetSummaryLine(_openLine!),
+      HomeTab.saved => l10n.sheetSummarySaved,
+      HomeTab.tracking => l10n.sheetSummaryTracking,
+      HomeTab.settings => l10n.settingsSubtitle,
+    };
   }
 
   double _sheetMinFor(_Geometry geometry) =>
       (_sheetMinPixels / geometry.panelArea).clamp(0.12, _sheetMid - 0.1);
 
   _MapLayout _mapLayout(_Geometry g) {
-    final double coveredBottom;
     if (g.wide) {
-      coveredBottom = g.panelBottom + _panelHeight.value;
-    } else {
-      final sheetTop =
-          g.size.height - g.panelBottom - g.panelArea * _sheetExtent.value;
-      coveredBottom = g.size.height - sheetTop;
+      // Painel lateral: o mapa visível é tudo à direita da coluna.
+      final panelRight = g.left + g.width + Chrome.gutter;
+      return _MapLayout(
+        cameraPadding: EdgeInsets.fromLTRB(
+          panelRight,
+          g.top,
+          Chrome.gutter + g.safe.right,
+          Chrome.gutter,
+        ),
+        controlsPadding: EdgeInsets.only(
+          top: g.top,
+          right: Chrome.gutter + g.safe.right,
+        ),
+        attributionBottom: 0,
+        showControls: true,
+      );
     }
+    final sheetTop =
+        g.size.height - g.panelBottom - g.panelArea * _sheetExtent.value;
+    final coveredBottom = g.size.height - sheetTop;
     final mapTop = g.headerBottom;
     final visible = g.size.height - coveredBottom - mapTop;
 
@@ -545,23 +1088,18 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
         top: mapTop,
         bottom: math.min(coveredBottom, g.size.height * 0.75),
       ),
-      // Celular: à direita, sob o cabeçalho. Largo: à esquerda da coluna,
-      // na altura do cabeçalho; cresce para a esquerda quando pausado.
-      controlsPadding: g.wide
-          ? EdgeInsets.only(
-              top: g.headerTop + (g.headerHeight - 48) / 2,
-              right: g.size.width - g.left + Space.sm,
-            )
-          : EdgeInsets.only(top: mapTop + Space.sm, right: Chrome.gutter),
-      // Em telas largas o canto inferior direito do mapa fica livre.
-      attributionBottom: g.wide ? 0 : coveredBottom,
-      // Sem faixa de mapa suficiente o botão cobriria a atribuição. No
-      // celular o callout de outro ônibus ocupa o mesmo canto (o cartão de
+      // À direita, sob o cabeçalho.
+      controlsPadding: EdgeInsets.only(
+        top: mapTop + Space.sm,
+        right: Chrome.gutter + g.safe.right,
+      ),
+      attributionBottom: coveredBottom,
+      // Sem faixa de mapa suficiente o botão cobriria a atribuição; o
+      // callout de outro ônibus ocupa o mesmo canto (o cartão de
       // acompanhamento mantém o próprio "Centralizar").
       showControls:
-          g.wide ||
-          (visible >= 48 + Space.sm + _Geometry.mapBand &&
-              _selectedSecondary == null),
+          visible >= 48 + Space.sm + _Geometry.mapBand &&
+          _selectedSecondary == null,
     );
   }
 
@@ -579,17 +1117,29 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
                 filled: false,
               ),
               title: l10n.dockLines,
-              subtitle: Text(l10n.comingSoon),
+              subtitle: Text(
+                _catalog == null
+                    ? l10n.seenLinesHeader
+                    : l10n.catalogLinesHeaderSubtitle(_catalog!.lines.length),
+              ),
             ),
           ),
-          HomeTab.favorites => (
-            const ValueKey('header-favorites'),
+          HomeTab.plan => (
+            const ValueKey('header-plan'),
+            ContextHeader(
+              leading: const HeaderTile(Icons.alt_route_rounded),
+              title: l10n.plannerTitle,
+              subtitle: Text(l10n.plannerHeaderSubtitle),
+            ),
+          ),
+          HomeTab.saved => (
+            const ValueKey('header-saved'),
             ContextHeader(
               leading: const HeaderTile(
-                Icons.star_outline_rounded,
+                Icons.bookmark_border_rounded,
                 filled: false,
               ),
-              title: l10n.dockFavorites,
+              title: l10n.dockSaved,
               subtitle: BlocBuilder<SavedStopsCubit, SavedStopsState>(
                 builder: (context, saved) {
                   final count = saved.favorites.length;
@@ -619,7 +1169,7 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
           ),
         };
         return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
+          duration: motion(context, const Duration(milliseconds: 220)),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
           layoutBuilder: (current, previous) => Stack(
@@ -643,6 +1193,30 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
   }
 
   (Key, Widget) _stopHeader(StopArrivalsState state) {
+    final catalog = _catalog;
+    final preview = _previewStop;
+    if (catalog != null && preview != null) {
+      final stop = catalog.stop(preview);
+      return (
+        ValueKey('header-preview-$preview'),
+        ContextHeader(
+          leading: const HeaderTile(Icons.location_on_outlined),
+          title: stop?.kind == CatalogStopKind.terminal
+              ? stop!.address ?? preview
+              : l10n.catalogStopTitle(preview),
+          subtitle: Text(
+            stop?.kind == CatalogStopKind.terminal
+                ? l10n.catalogTerminalTag
+                : stop?.place ?? stop?.address ?? l10n.catalogStopNotFound,
+          ),
+          action: IconButton(
+            tooltip: l10n.catalogPreviewClose,
+            onPressed: _closePreview,
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ),
+      );
+    }
     final stopId = switch (state) {
       StopArrivalsLoaded(:final stopId) => stopId,
       StopArrivalsLoading(:final stopId) => stopId,
@@ -657,19 +1231,15 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
     // sobre o ponto válido anterior, que não sai da tela.
     final searchingOther =
         state is StopArrivalsLoaded && state.searchingStopId != null;
-    final showSearch =
-        _searching ||
-        stopId == null ||
-        state is StopArrivalsInitial ||
-        searchingOther ||
-        searchError != null;
 
-    if (showSearch) {
+    // `stopId == null` repetido aqui para o Dart promover o tipo abaixo.
+    if (stopId == null || _isSearchVisible(state)) {
       return (
         const ValueKey('header-search'),
         SearchHeader(
           controller: _stopController,
           focusNode: _searchFocus,
+          allowText: catalog != null,
           loading: state is StopArrivalsLoading || searchingOther,
           error: searchError,
           onEdited: context.read<StopArrivalsCubit>().clearSearchError,
@@ -727,11 +1297,42 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
               enabled: state is StopArrivalsLoaded,
               onPressed: () => _toggleFavorite(stopId),
             ),
+            Builder(
+              builder: (button) => IconButton(
+                key: const ValueKey('share-stop'),
+                tooltip: l10n.shareStopAction,
+                onPressed: () => shareText(
+                  button,
+                  stopShareText(stopId, stop: catalog?.stop(stopId)),
+                ),
+                icon: Icon(Icons.adaptive.share),
+              ),
+            ),
             searchButton,
           ],
         ),
       ),
     );
+  }
+
+  /// O campo de busca está à vista na aba Pontos (sem ponto, buscando outro
+  /// ou com erro de busca).
+  bool _isSearchVisible(StopArrivalsState state) {
+    final stopId = switch (state) {
+      StopArrivalsLoaded(:final stopId) => stopId,
+      StopArrivalsLoading(:final stopId) => stopId,
+      _ => null,
+    };
+    final searchError = switch (state) {
+      StopArrivalsInitial(:final searchError) => searchError,
+      StopArrivalsLoaded(:final searchError) => searchError,
+      _ => null,
+    };
+    return _searching ||
+        stopId == null ||
+        state is StopArrivalsInitial ||
+        (state is StopArrivalsLoaded && state.searchingStopId != null) ||
+        searchError != null;
   }
 
   (Key, Widget) _trackingHeader(StopArrivalsState state) {
@@ -792,36 +1393,112 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
     return BlocBuilder<StopArrivalsCubit, StopArrivalsState>(
       builder: (context, state) {
         final cubit = context.read<StopArrivalsCubit>();
-        final Widget child = switch (_tab) {
-          HomeTab.stop => ArrivalsPanel(
-            state: state,
-            onRefresh: cubit.refresh,
-            onTrack: _track,
-            onOpenTracking: () => _select(HomeTab.tracking),
-            onExample: _searchExample,
-            onRetrySearch: _search,
-            below: RecentStopsSection(
-              onOpen: _openStop,
-              excludeCode: state is StopArrivalsLoaded ? state.stopId : null,
-              showEmpty: state is StopArrivalsInitial,
+        final catalog = _catalog;
+        final arrivals = ArrivalsPanel(
+          state: state,
+          onRefresh: cubit.refresh,
+          onTrack: _track,
+          onOpenTracking: () => _select(HomeTab.tracking),
+          onExample: _searchExample,
+          onRetrySearch: _search,
+          above: switch (state) {
+            StopArrivalsLoaded(:final stopId) when catalog != null =>
+              CatalogStopFacts(catalog: catalog, stopId: stopId, compact: true),
+            StopArrivalsInitial() when _nearby != null => NearbyStopsSection(
+              controller: _nearby!,
+              onOpenStop: _openPreview,
             ),
+            _ => null,
+          },
+          below: RecentStopsSection(
+            onOpen: _openStop,
+            excludeCode: state is StopArrivalsLoaded ? state.stopId : null,
+            showEmpty: state is StopArrivalsInitial,
           ),
+        );
+        final planner = _planner;
+        final Widget child = switch (_tab) {
+          HomeTab.plan when planner != null =>
+            BlocSelector<SavedStopsCubit, SavedStopsState, bool>(
+              selector: (saved) =>
+                  saved.isSavedTrip(planner.origin, planner.destination),
+              builder: (context, saved) => TripPlannerPanel(
+                controller: planner,
+                onOpenStop: _focusOnStop,
+                saved: saved,
+                onToggleSave: () => _toggleSavedTrip(saved),
+              ),
+            ),
+          // Sem catálogo não há Planejar (o dock nem mostra a aba).
+          HomeTab.plan => arrivals,
+          HomeTab.stop when catalog != null && _previewStop != null =>
+            StopPreview(
+              key: ValueKey('preview-$_previewStop'),
+              catalog: catalog,
+              stopId: _previewStop!,
+              onSeeArrivals: () => _openStop(_previewStop!),
+              onOpenRoute: _openRoute,
+            ),
+          HomeTab.stop when catalog != null && _isSearchVisible(state) =>
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _stopController,
+              builder: (context, value, _) {
+                final query = value.text.trim();
+                if (query.isEmpty || query == _submittedQuery) return arrivals;
+                return StopSearchResults(
+                  catalog: catalog,
+                  query: query,
+                  onSelect: _openPreview,
+                );
+              },
+            ),
+          HomeTab.stop => arrivals,
           HomeTab.tracking => switch (state) {
-            StopArrivalsLoaded(:final tracking?) => TrackingCard(
-              state: state,
-              tracking: tracking,
-              onStop: _stopTracking,
-              clock: _clock,
-              followController: _follow,
-              detailsExpanded: _vehicleDetails,
-              onToggleDetails: () =>
-                  setState(() => _vehicleDetails = !_vehicleDetails),
+            StopArrivalsLoaded(:final tracking?) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TrackingCard(
+                  state: state,
+                  tracking: tracking,
+                  onStop: _stopTracking,
+                  clock: _clock,
+                  followController: _follow,
+                  detailsExpanded: _vehicleDetails,
+                  onToggleDetails: () =>
+                      setState(() => _vehicleDetails = !_vehicleDetails),
+                  officialRouteShown: _routeMatch(state)?.confirmed ?? false,
+                ),
+                if (_routeMatch(state) case final match?) ...[
+                  const SizedBox(height: Space.sm),
+                  RouteMatchNote(match: match),
+                  const SizedBox(height: Space.sm),
+                  NextStopsCard(
+                    catalog: catalog!,
+                    next: nextStopsFor(
+                      match,
+                      catalog.sequenceOf(match.shape?.id),
+                    ),
+                    onOpenStop: _openPreview,
+                  ),
+                ],
+              ],
             ),
             _ => _TrackingEmpty(
               hasStop: state is StopArrivalsLoaded,
               onOpenStop: () => _select(HomeTab.stop),
             ),
           },
+          HomeTab.lines when catalog != null => CatalogLinesPanel(
+            catalog: catalog,
+            query: _linesQuery,
+            openLineId: _openLine,
+            onOpenLine: _openLineDetail,
+            activeShapeId: _routeShape,
+            onShowRoute: (id) => _showRoute(id, collapse: true),
+            onClearRoute: _clearRoute,
+            onOpenStop: _openPreview,
+            now: _clock,
+          ),
           HomeTab.lines => SeenLinesPanel(
             currentStopId: state is StopArrivalsLoaded ? state.stopId : null,
             currentGroups: state is StopArrivalsLoaded
@@ -830,15 +1507,32 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
             onOpen: _openStop,
             onSearchStop: _goToStopSearch,
           ),
-          HomeTab.favorites => FavoritesPanel(
-            onOpen: _openStop,
-            onSearchStop: _goToStopSearch,
-            connectionNotice: _connectionNotice(state),
+          // Salvos: favoritos e, logo abaixo, os recentes.
+          HomeTab.saved => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (catalog != null) ...[
+                SavedTripsSection(catalog: catalog, onOpen: _openTrip),
+              ],
+              FavoritesPanel(
+                onOpen: _openStop,
+                onSearchStop: _goToStopSearch,
+                connectionNotice: _connectionNotice(state),
+              ),
+              const SizedBox(height: Space.md),
+              RecentStopsSection(
+                onOpen: _openStop,
+                excludeCode: state is StopArrivalsLoaded ? state.stopId : null,
+                showEmpty: false,
+                showHint: false,
+                hideFavorites: true,
+              ),
+            ],
           ),
           HomeTab.settings => const SettingsPanel(),
         };
         return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
+          duration: motion(context, const Duration(milliseconds: 220)),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
           layoutBuilder: (current, previous) => Stack(
@@ -912,6 +1606,10 @@ typedef _MapData = ({
   bool stale,
   double? heading,
   List<GeoPosition> trail,
+  String? stopId,
+  String? routeId,
+  String? routeName,
+  String? destination,
 });
 
 /// Liga o mapa ao Cubit expondo só o que o mapa precisa; o resto do estado
@@ -926,7 +1624,29 @@ class _MapBinding extends StatelessWidget {
     required this.onSecondaryTap,
     required this.onTrackedTap,
     required this.onMapTap,
+    this.network,
+    this.previewStopId,
+    this.routeLineId,
+    this.routeShapeId,
+    this.focus,
+    this.plan,
+    this.me,
+    this.onStopTap,
   });
+
+  /// Posição do passageiro, só depois de "Perto de mim".
+  final GeoPosition? me;
+
+  /// Viagem planejada selecionada (só desenho; não é rastreamento).
+  final TripOption? plan;
+
+  /// Rede do catálogo de desenvolvimento; `null` = mapa de sempre.
+  final NetworkOverlayBuilder? network;
+  final String? previewStopId;
+  final String? routeLineId;
+  final String? routeShapeId;
+  final MapFocus? focus;
+  final ValueChanged<String>? onStopTap;
 
   final ValueChanged<String> onSecondaryTap;
   final VoidCallback onTrackedTap;
@@ -945,6 +1665,10 @@ class _MapBinding extends StatelessWidget {
         stale: false,
         heading: null,
         trail: const <GeoPosition>[],
+        stopId: state is StopArrivalsLoaded ? state.stopId : null,
+        routeId: null,
+        routeName: null,
+        destination: null,
       );
     }
     final tracking = state.tracking!;
@@ -956,6 +1680,40 @@ class _MapBinding extends StatelessWidget {
           (snapshot?.stale ?? false) || tracking.phase != TrackingPhase.active,
       heading: tracking.movement.observedHeading,
       trail: tracking.movement.observedTrail,
+      stopId: state.stopId,
+      routeId: snapshot?.data?.routeId,
+      routeName: snapshot?.data?.routeName,
+      destination: snapshot?.data?.destination,
+    );
+  }
+
+  RouteMatch? _match(_MapData data) {
+    final builder = network;
+    if (builder == null) return null;
+    // Trajeto do ônibus só com associação confirmada (ver route_match.dart).
+    return data.vehicleNumber == null
+        ? null
+        : matchTrackedRoute(
+            catalog: builder.catalog,
+            routeId: data.routeId,
+            routeName: data.routeName,
+            destination: data.destination,
+            position: data.stale ? null : data.position,
+            trail: data.trail,
+          );
+  }
+
+  NetworkOverlay? _overlay(_MapData data, RouteMatch? match) {
+    final builder = network;
+    if (builder == null) return null;
+    return builder.build(
+      selectedStopId: previewStopId ?? data.stopId,
+      routeLineId: routeLineId,
+      routeShapeId: routeShapeId,
+      trackMatch: match,
+      plan: plan,
+      me: me,
+      focus: focus,
     );
   }
 
@@ -963,39 +1721,54 @@ class _MapBinding extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<StopArrivalsCubit, StopArrivalsState, _MapData>(
       selector: _select,
-      builder: (context, data) =>
-          BlocSelector<MapVehiclesCubit, MapVehiclesState, List<MapVehicle>>(
-            selector: (state) => state.secondaries,
-            builder: (context, secondaries) => TransitMap(
-              secondaryVehicles: secondaries,
-              onSecondaryTap: onSecondaryTap,
-              onTrackedTap: onTrackedTap,
-              onMapTap: onMapTap,
-              vehicleNumber: data.vehicleNumber,
-              position: data.position,
-              stale: data.stale,
-              observedHeading: data.heading,
-              observedTrail: data.trail,
-              styleString: styleString,
-              fallbackStyleString: fallbackStyleString,
-              followController: followController,
-              cameraPadding: layout.cameraPadding,
-              controlsPadding: layout.controlsPadding,
-              attributionBottom: layout.attributionBottom,
-              showControls: layout.showControls,
-              mapBuilder: mapBuilder,
-            ),
+      builder: (context, data) {
+        final match = _match(data);
+        // Confirmado: o já percorrido segue as ruas do trajeto oficial.
+        final traveled = match?.traveled ?? const <GeoPosition>[];
+        return BlocSelector<
+          MapVehiclesCubit,
+          MapVehiclesState,
+          List<MapVehicle>
+        >(
+          selector: (state) => state.secondaries,
+          builder: (context, secondaries) => TransitMap(
+            network: _overlay(data, match),
+            onStopTap: onStopTap,
+            secondaryVehicles: secondaries,
+            onSecondaryTap: onSecondaryTap,
+            onTrackedTap: onTrackedTap,
+            onMapTap: onMapTap,
+            vehicleNumber: data.vehicleNumber,
+            position: data.position,
+            stale: data.stale,
+            observedHeading: data.heading,
+            observedTrail: traveled.length >= 2 ? traveled : data.trail,
+            styleString: styleString,
+            fallbackStyleString: fallbackStyleString,
+            followController: followController,
+            cameraPadding: layout.cameraPadding,
+            controlsPadding: layout.controlsPadding,
+            attributionBottom: layout.attributionBottom,
+            showControls: layout.showControls,
+            mapBuilder: mapBuilder,
           ),
+        );
+      },
     );
   }
 }
 
-/// Bottom sheet flutuante (celular): vidro com cantos arredondados, alça e
-/// lista rolável ligada ao [DraggableScrollableSheet].
+/// Bottom sheet flutuante (celular): superfície sólida, topo fixo (alça e
+/// resumo) e lista rolável ligada ao [DraggableScrollableSheet].
 class _SheetSurface extends StatelessWidget {
-  const _SheetSurface({required this.scrollController, required this.child});
+  const _SheetSurface({
+    required this.scrollController,
+    required this.top,
+    required this.child,
+  });
 
   final ScrollController scrollController;
+  final Widget top;
   final Widget child;
 
   @override
@@ -1016,38 +1789,121 @@ class _SheetSurface extends StatelessWidget {
         ),
         child: ListView(
           controller: scrollController,
+          // O teclado já empurra o painel inteiro (`_Geometry.panelBottom`).
           padding: const EdgeInsets.fromLTRB(12, 0, 12, Space.md),
-          children: [const _SheetHandle(), child],
+          children: [top, child],
         ),
       ),
     );
   }
 }
 
-class _SheetHandle extends StatelessWidget {
-  const _SheetHandle();
+/// Topo do painel: alça (toque alterna recolhido, intermediário e
+/// expandido) e uma linha de resumo com "Ver mapa"/"Mostrar painel". Com o
+/// painel recolhido, é o que fica à vista: o passageiro sempre sabe o que o
+/// painel contém e como trazê-lo de volta.
+class _SheetTop extends StatelessWidget {
+  const _SheetTop({
+    required this.summary,
+    required this.collapsed,
+    required this.onToggle,
+    required this.onShowMap,
+  });
+
+  /// Altura fixa (o resumo e o botão escalam até 130%), para o painel
+  /// recolhido ter sempre a mesma medida.
+  static const height = 68.0;
+
+  final String summary;
+  final bool collapsed;
+  final VoidCallback onToggle;
+  final VoidCallback onShowMap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: l10n.panelHandleLabel,
-      child: Center(
-        child: Container(
-          margin: const EdgeInsets.only(top: 10, bottom: Space.sm),
-          width: 40,
-          height: 4,
-          decoration: BoxDecoration(
-            color: context.tokens.strongText.withValues(alpha: 0.28),
-            borderRadius: BorderRadius.circular(Radii.pill),
-          ),
+    final tokens = context.tokens;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: Chrome.headerMaxTextScale,
+      child: SizedBox(
+        height: height,
+        child: Column(
+          children: [
+            FocusLink(
+              onTap: onToggle,
+              builder: (_, focus) => Semantics(
+                button: true,
+                label: l10n.panelHandleLabel,
+                hint: collapsed ? l10n.sheetShowPanel : l10n.sheetHandleHint,
+                onIncrease: collapsed ? onToggle : null,
+                onDecrease: collapsed ? null : onShowMap,
+                excludeSemantics: true,
+                // Toque e foco no próprio nó: o excludeSemantics esconde os do
+                // InkWell, e sem eles leitor de tela e Tab no Web não alcançam o botão.
+                onTap: onToggle,
+                focusable: true,
+                focused: focus.focused,
+                onFocus: focus.request,
+                child: InkWell(
+                  key: const ValueKey('sheet-handle'),
+                  onTap: onToggle,
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                  child: SizedBox(
+                    width: 72,
+                    height: 20,
+                    child: Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: tokens.strongText.withValues(alpha: 0.28),
+                          borderRadius: BorderRadius.circular(Radii.pill),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      summary,
+                      key: const ValueKey('sheet-summary'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: tokens.softText,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    key: const ValueKey('sheet-toggle'),
+                    onPressed: collapsed ? onToggle : onShowMap,
+                    icon: Icon(
+                      collapsed
+                          ? Icons.expand_less_rounded
+                          : Icons.map_outlined,
+                      size: 18,
+                    ),
+                    label: Text(
+                      collapsed ? l10n.sheetShowPanel : l10n.sheetShowMap,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Painel da coluna central (tablet/desktop): cresce com o conteúdo até o
-/// espaço disponível e então rola.
+/// Painel lateral (tablet/desktop): altura inteira da coluna, conteúdo rola.
 class _ColumnPanel extends StatelessWidget {
   const _ColumnPanel({required this.child});
 
@@ -1059,49 +1915,9 @@ class _ColumnPanel extends StatelessWidget {
       radius: Radii.panel,
       solid: true,
       child: ListView(
-        shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(12, 14, 12, Space.md),
         children: [child],
       ),
     );
-  }
-}
-
-/// Informa a altura do filho após cada layout.
-class _SizeReporter extends StatefulWidget {
-  const _SizeReporter({required this.onHeight, required this.child});
-
-  final ValueChanged<double> onHeight;
-  final Widget child;
-
-  @override
-  State<_SizeReporter> createState() => _SizeReporterState();
-}
-
-class _SizeReporterState extends State<_SizeReporter> {
-  @override
-  Widget build(BuildContext context) {
-    return NotificationListener<SizeChangedLayoutNotification>(
-      onNotification: (_) {
-        _report();
-        return true;
-      },
-      child: SizeChangedLayoutNotifier(
-        child: Builder(
-          builder: (context) {
-            _report();
-            return widget.child;
-          },
-        ),
-      ),
-    );
-  }
-
-  void _report() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final box = context.findRenderObject();
-      if (box is RenderBox && box.hasSize) widget.onHeight(box.size.height);
-    });
   }
 }

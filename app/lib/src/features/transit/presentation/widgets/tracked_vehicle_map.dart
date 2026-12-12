@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' show Point;
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
@@ -10,14 +10,34 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../../../../core/platform/map_attribution_offset.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/busao_tokens.dart';
+import '../../../../core/ui/busao_components.dart';
+import '../../../catalog/domain/network_geojson.dart';
+import '../../../catalog/domain/route_geometry.dart';
 import '../../domain/entities/map_vehicle.dart';
 import '../../domain/entities/tracked_vehicle.dart';
 import 'camera_follow.dart';
 import 'map_follow_controller.dart';
+import 'network_map_layers.dart';
 import '../../domain/models/observed_movement.dart';
 import 'vehicle_map_data.dart';
 import 'vehicle_marker_image.dart';
 import 'vehicle_motion.dart';
+
+/// Distância da atribuição até a base do mapa. O MapLibre iOS já desloca os
+/// ornamentos pelo `contentInset` (o [cameraBottom] da câmera); somar o
+/// painel de novo jogava o botão para o topo, sob a barra de status.
+@visibleForTesting
+double attributionMarginBottom({
+  required double coveredBottom,
+  required double cameraBottom,
+  TargetPlatform? platform,
+  bool isWeb = kIsWeb,
+}) {
+  final ios =
+      !isWeb && (platform ?? defaultTargetPlatform) == TargetPlatform.iOS;
+  final covered = ios ? coveredBottom - cameraBottom : coveredBottom;
+  return (covered < 0 ? 0.0 : covered) + Space.xs;
+}
 
 /// Parâmetros que a superfície nativa do mapa precisa receber.
 class MapSurfaceParams {
@@ -61,6 +81,8 @@ class TransitMap extends StatefulWidget {
     this.onSecondaryTap,
     this.onTrackedTap,
     this.onMapTap,
+    this.network,
+    this.onStopTap,
     this.mapBuilder,
     super.key,
   });
@@ -118,6 +140,13 @@ class TransitMap extends StatefulWidget {
 
   /// Toque no mapa fora de qualquer ônibus.
   final VoidCallback? onMapTap;
+
+  /// Pontos e trajetos da rede (catálogo de desenvolvimento). `null` = o
+  /// mapa de sempre, sem nenhuma camada extra.
+  final NetworkOverlay? network;
+
+  /// Toque num ponto da rede (recebe o código do ponto).
+  final ValueChanged<String>? onStopTap;
   final VehicleMapBuilder? mapBuilder;
 
   /// Contexto inicial: centro de Goiânia. Não representa ponto nem ônibus.
@@ -139,8 +168,8 @@ class _TransitMapState extends State<TransitMap>
 
   /// Ônibus acompanhado maior que os demais; a frente gira conforme a
   /// direção observada.
-  static const _trackedIconSize = 0.30;
-  static const _secondaryIconSize = 0.20;
+  static const _trackedIconSize = 0.42;
+  static const _secondaryIconSize = 0.26;
 
   /// Intervalo mínimo entre envios ao mapa durante a transição (~28 fps).
   static const _pushInterval = Duration(milliseconds: 36);
@@ -230,6 +259,8 @@ class _TransitMapState extends State<TransitMap>
       unawaited(_syncVehicle(follow: positionChanged && _follow.following));
       _report();
     }
+
+    _syncNetwork(oldWidget.network, widget.network);
 
     if (widget.cameraPadding != oldWidget.cameraPadding ||
         widget.attributionBottom != oldWidget.attributionBottom) {
@@ -323,6 +354,8 @@ class _TransitMapState extends State<TransitMap>
   }
 
   void _onUserPointer() {
+    // O passageiro mexeu no mapa: o enquadramento dele vale.
+    _recentBounds = null;
     if (_vehicleCenter == null) return;
     if (_follow.onUserInteraction()) _setFollowing(false);
   }
@@ -375,6 +408,20 @@ class _TransitMapState extends State<TransitMap>
           return;
         }
       }
+
+      // Rede (pontos e trajetos) no fundo, só com o catálogo de dev.
+      final network = widget.network;
+      if (network != null &&
+          !await addNetworkLayers(
+            controller: controller,
+            overlay: network,
+            tokens: tokens,
+            brightness: brightness,
+            step: step,
+          )) {
+        return;
+      }
+      _shownNetwork = network;
 
       // Rastro observado no fundo, depois os secundários; o acompanhado
       // (halo + ônibus) sempre por cima.
@@ -441,7 +488,7 @@ class _TransitMapState extends State<TransitMap>
               vehicleSourceId,
               vehicleHaloLayerId,
               CircleLayerProperties(
-                circleRadius: 30,
+                circleRadius: 40,
                 circleColor: _hex(tokens.accent),
                 circleOpacity: const [
                   'case',
@@ -493,8 +540,99 @@ class _TransitMapState extends State<TransitMap>
     }
     _styleReady = true;
     await _applyInsets();
+    // A rede pode ter mudado enquanto o estilo carregava.
+    _syncNetwork(_shownNetwork, widget.network);
     // As posições podem ter mudado enquanto o estilo carregava.
     await _syncVehicle(follow: _follow.following);
+    _applyPendingFocus();
+  }
+
+  /// Última versão da rede enviada ao estilo atual.
+  NetworkOverlay? _shownNetwork;
+
+  /// Tamanho do mapa no último layout (para enquadrar trajetos).
+  Size _mapSize = Size.zero;
+  int? _appliedFocus;
+  MapFocus? _pendingFocus;
+
+  /// Último enquadramento de trajeto/viagem: se o painel mudar de altura logo
+  /// depois (teclado fechando, painel recolhendo), ele é refeito com os
+  /// insets novos. No iOS, trocar o contentInset interrompe a animação de
+  /// câmera em curso e o mapa parava perto de um dos extremos.
+  MapFocus? _recentBounds;
+  final _recentBoundsAge = Stopwatch();
+
+  /// Reenvia ao nativo só as coleções que mudaram (mesma identidade = nada).
+  void _syncNetwork(NetworkOverlay? previous, NetworkOverlay? next) {
+    if (next == null) return;
+    if (_styleReady && _shownNetwork != null) {
+      final shown = _shownNetwork!;
+      void push(String id, Map<String, dynamic> a, Map<String, dynamic> b) {
+        if (!identical(a, b)) unawaited(_setSource(id, b));
+      }
+
+      push(netStopsSourceId, shown.stops, next.stops);
+      push(netRouteSourceId, shown.route, next.route);
+      push(netRouteEndsSourceId, shown.routeEnds, next.routeEnds);
+      push(netRouteStopsSourceId, shown.routeStops, next.routeStops);
+      push(netSelectedSourceId, shown.selectedStop, next.selectedStop);
+      push(netTrackSourceId, shown.trackRoute, next.trackRoute);
+      push(netPlanSourceId, shown.plan, next.plan);
+      push(netMeSourceId, shown.me, next.me);
+      _shownNetwork = next;
+    }
+    final focus = next.focus;
+    if (focus != null && focus.serial != _appliedFocus) {
+      _pendingFocus = focus;
+      _applyPendingFocus();
+    }
+  }
+
+  /// Leva a câmera ao ponto ou ao trajeto pedido. Com ônibus acompanhado, o
+  /// seguir é pausado (o botão Centralizar volta a ele).
+  void _applyPendingFocus() {
+    final focus = _pendingFocus;
+    final controller = _controller;
+    if (focus == null || controller == null || !_styleReady) return;
+    _pendingFocus = null;
+    _appliedFocus = focus.serial;
+    if (_vehicleCenter != null && _follow.onUserInteraction()) {
+      _setFollowing(false);
+    }
+    final CameraUpdate update;
+    final bounds = focus.bounds;
+    final point = focus.point;
+    _recentBounds = bounds == null ? null : focus;
+    _recentBoundsAge
+      ..reset()
+      ..start();
+    if (bounds != null) {
+      // Centro + zoom calculados aqui: o fitBounds do Web, somado aos
+      // insets do painel, deixava a câmera num estado inválido.
+      final size = _mapSize;
+      final padding = widget.cameraPadding;
+      const margin = 48.0;
+      final zoom = fitZoom(
+        bounds,
+        widthPx: size.width - padding.horizontal - margin * 2,
+        heightPx: size.height - padding.vertical - margin * 2,
+      );
+      final center = bounds.center;
+      update = CameraUpdate.newLatLngZoom(
+        LatLng(center.latitude, center.longitude),
+        zoom,
+      );
+    } else if (point != null) {
+      final zoom = controller.cameraPosition?.zoom ?? 0;
+      update = CameraUpdate.newLatLngZoom(
+        LatLng(point.latitude, point.longitude),
+        zoom > focus.zoom ? zoom : focus.zoom,
+      );
+    } else {
+      return;
+    }
+    _follow.beginProgrammaticMove(_cameraDuration);
+    unawaited(controller.animateCamera(update, duration: _cameraDuration));
   }
 
   static final _variantImageExpression = [
@@ -518,7 +656,13 @@ class _TransitMapState extends State<TransitMap>
   Future<void> _applyInsetsAndRefollow() async {
     await _applyInsets();
     if (!mounted || !_styleReady) return;
-    if (_follow.following && _vehicleCenter != null) await _centerOnVehicle();
+    if (_follow.following && _vehicleCenter != null) {
+      await _centerOnVehicle();
+    } else if (_recentBounds case final focus?
+        when _recentBoundsAge.elapsed < const Duration(seconds: 3)) {
+      _pendingFocus = focus;
+      _applyPendingFocus();
+    }
   }
 
   Future<void> _applyInsets() async {
@@ -670,6 +814,25 @@ class _TransitMapState extends State<TransitMap>
   ) {
     if (layerId == secondaryLayerId) widget.onSecondaryTap?.call(id);
     if (layerId == vehicleLayerId) widget.onTrackedTap?.call();
+    if (layerId == netStopsLayerId ||
+        layerId == netRouteStopsLayerId ||
+        layerId == netPlanPointsLayerId) {
+      // Feição sem identificador (o plugin manda "null") não abre ponto.
+      if (id.isNotEmpty && id != 'null') widget.onStopTap?.call(id);
+    }
+    if (layerId == netClusterLayerId) unawaited(_zoomInto(coordinates));
+  }
+
+  /// Toque num grupo de pontos: aproxima ali para abrir o grupo.
+  Future<void> _zoomInto(LatLng target) async {
+    final controller = _controller;
+    if (controller == null) return;
+    final zoom = controller.cameraPosition?.zoom ?? netClusterMaxZoom;
+    _follow.beginProgrammaticMove(_cameraDuration);
+    await controller.animateCamera(
+      CameraUpdate.newLatLngZoom(target, zoom + 2),
+      duration: _cameraDuration,
+    );
   }
 
   Future<void> _centerOnVehicle() async {
@@ -719,7 +882,13 @@ class _TransitMapState extends State<TransitMap>
       trackCameraPosition: true,
       logoViewPosition: LogoViewPosition.topLeft,
       attributionButtonPosition: AttributionButtonPosition.bottomRight,
-      attributionButtonMargins: Point(Space.xs, _attributionBottom + Space.xs),
+      attributionButtonMargins: Point(
+        Space.xs,
+        attributionMarginBottom(
+          coveredBottom: _attributionBottom,
+          cameraBottom: widget.cameraPadding.bottom,
+        ),
+      ),
       onMapCreated: params.onMapCreated,
       onStyleLoadedCallback: params.onStyleLoaded,
       onCameraMove: params.onCameraMove,
@@ -740,6 +909,13 @@ class _TransitMapState extends State<TransitMap>
     final others = widget.secondaryVehicles.length;
     final fullLabel = others == 0 ? label : '$label. ${l10n.mapOthers(others)}';
 
+    // Tamanho lido depois do layout (sem envolver a platform view do mapa,
+    // que no Web deixou de carregar o estilo dentro de um LayoutBuilder).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final box = context.findRenderObject();
+      if (box is RenderBox && box.hasSize) _mapSize = box.size;
+    });
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -783,61 +959,70 @@ class _RecenterButton extends StatelessWidget {
     return Tooltip(
       message: l10n.centerBus,
       excludeFromSemantics: true,
-      child: Semantics(
-        button: true,
-        label: following ? l10n.centerBusFollowing : l10n.centerBusPaused,
-        excludeSemantics: true,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(Radii.field),
-            border: Border.all(
-              color: following ? tokens.glassBorder : tokens.accent,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: tokens.shadow,
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
+      child: FocusLink(
+        onTap: onPressed,
+        builder: (_, focus) => Semantics(
+          button: true,
+          label: following ? l10n.centerBusFollowing : l10n.centerBusPaused,
+          excludeSemantics: true,
+          // Toque e foco no próprio nó: o excludeSemantics esconde os do
+          // InkWell, e sem eles leitor de tela e Tab no Web não alcançam o botão.
+          onTap: onPressed,
+          focusable: true,
+          focused: focus.focused,
+          onFocus: focus.request,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              color: background,
               borderRadius: BorderRadius.circular(Radii.field),
-              onTap: onPressed,
-              child: AnimatedSize(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                child: SizedBox(
-                  height: 48,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: following ? Space.sm : Space.md,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.my_location_rounded,
-                          size: 22,
-                          color: foreground,
-                        ),
-                        if (!following) ...[
-                          const SizedBox(width: Space.xs),
-                          Text(
-                            l10n.center,
-                            style: TextStyle(
-                              color: foreground,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
+              border: Border.all(
+                color: following ? tokens.glassBorder : tokens.accent,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: tokens.shadow,
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(Radii.field),
+                onTap: onPressed,
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  child: SizedBox(
+                    height: 48,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: following ? Space.sm : Space.md,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.my_location_rounded,
+                            size: 22,
+                            color: foreground,
                           ),
+                          if (!following) ...[
+                            const SizedBox(width: Space.xs),
+                            Text(
+                              l10n.center,
+                              style: TextStyle(
+                                color: foreground,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
