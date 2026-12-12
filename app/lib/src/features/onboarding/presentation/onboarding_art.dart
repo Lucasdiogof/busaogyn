@@ -92,7 +92,11 @@ class OnboardingArtPainter extends CustomPainter {
   }
 
   void _road(Canvas c, double w, double h, Paint line) {
-    c.drawLine(Offset(w * 0.18, h * 0.8), Offset(w * 0.82, h * 0.8), line);
+    c.drawLine(
+      Offset(w * 0.2, h * 0.52 + 39),
+      Offset(w * 0.8, h * 0.52 + 39),
+      line,
+    );
   }
 
   void _bus(Canvas c, Offset o, Paint p, {double scale = 1}) {
