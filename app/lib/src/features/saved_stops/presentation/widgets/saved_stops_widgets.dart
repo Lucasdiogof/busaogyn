@@ -414,6 +414,7 @@ class _LineTile extends StatelessWidget {
                 child: FocusLink(
                   onTap: onOpen,
                   builder: (_, focus) => Semantics(
+                    container: true,
                     button: true,
                     label: address == null
                         ? l10n.lineOpenArrivals(line.routeId, line.stopCode)
