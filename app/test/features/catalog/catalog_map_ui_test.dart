@@ -639,27 +639,26 @@ void main() {
     await tester.pumpAndSettle();
     await _tapKey(tester, 'planner-search');
     expect(find.byKey(const ValueKey('planner-option-0')), findsOneWidget);
-    expect(
-      find.textContaining('(linha reta) até o ponto de embarque'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('Caminhadas em linha reta'), findsOneWidget);
+    expect(find.textContaining('Ponto de embarque a ~'), findsOneWidget);
+    expect(find.textContaining('não são o percurso a pé'), findsWidgets);
     expect(find.textContaining('conferidas em 12/12/2026'), findsOneWidget);
 
-    // Tarifa: Bilhete Único não multiplica; outros meios mostram faixa.
+    // Tarifa: Bilhete Único não multiplica, e a condição vem junto do valor.
     expect(find.textContaining('R\$ 4,30'), findsWidgets);
     expect(find.textContaining('R\$ 8,60'), findsNothing);
+    expect(find.textContaining('o valor não é garantido'), findsOneWidget);
+    // Outros meios: sem faixa inventada, "valor a confirmar".
     await _tapKey(tester, 'planner-pay-contactlessBank');
-    expect(find.textContaining('R\$ 4,30 a R\$ 8,60'), findsOneWidget);
-    expect(find.textContaining('Pior caso'), findsOneWidget);
+    expect(find.textContaining('Valor a confirmar'), findsOneWidget);
+    expect(find.textContaining('R\$ 8,60'), findsNothing);
+    expect(find.textContaining('não está documentada'), findsOneWidget);
     // Viagem por coordenada não vai para Salvos; inverter fica desligado.
     expect(find.byKey(const ValueKey('planner-save')), findsNothing);
-    expect(
-      tester
-          .widget<IconButton>(find.byKey(const ValueKey('planner-swap')))
-          .onPressed,
-      isNull,
-    );
+    // Inverter leva a coordenada para o destino, sem o rótulo de localização.
+    await _tapKey(tester, 'planner-swap');
+    expect(find.byKey(const ValueKey('planner-destination-point')), findsOne);
+    expect(find.byKey(const ValueKey('planner-origin-point')), findsNothing);
+    expect(find.textContaining('Minha localização'), findsNothing);
     await _tapKey(tester, 'planner-clear-origin');
     expect(find.byKey(const ValueKey('planner-origin-point')), findsNothing);
     expect(_CountingMap.created, 1);

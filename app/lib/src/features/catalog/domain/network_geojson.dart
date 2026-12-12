@@ -119,9 +119,19 @@ Map<String, dynamic> trackRouteCollection(RouteMatch? match) {
 /// origem, baldeação e destino.
 Map<String, dynamic> planCollection(
   TransitCatalog catalog,
-  TripOption? option,
-) {
-  if (option == null) return emptyCollection;
+  TripOption? option, {
+  GeoPosition? from,
+  GeoPosition? to,
+}) {
+  // Origem/destino por coordenada: só marcadores. Nenhum caminho a pé é
+  // desenhado até os pontos de ônibus (não há dados de calçadas).
+  final endpoints = [
+    if (from != null) _point(from, {'kind': 'from'}),
+    if (to != null) _point(to, {'kind': 'to'}),
+  ];
+  if (option == null) {
+    return endpoints.isEmpty ? emptyCollection : featureCollection(endpoints);
+  }
   final legs = option.legs;
   GeoPosition? at(String id) {
     final stop = catalog.stop(id);
@@ -148,6 +158,7 @@ Map<String, dynamic> planCollection(
       _line([walkFrom, walkTo], {'kind': 'walk'}),
     for (final (id, kind) in points)
       if (at(id) case final p?) _point(p, {'id': id, 'kind': kind}),
+    ...endpoints,
   ]);
 }
 
@@ -213,7 +224,7 @@ class NetworkOverlayBuilder {
   var _selected = emptyCollection;
   Object? _trackKey;
   var _track = emptyCollection;
-  TripOption? _planKey;
+  (TripOption?, GeoPosition?, GeoPosition?)? _planKey;
   var _plan = emptyCollection;
   GeoPosition? _meKey;
   var _me = emptyCollection;
@@ -224,6 +235,8 @@ class NetworkOverlayBuilder {
     String? routeShapeId,
     RouteMatch? trackMatch,
     TripOption? plan,
+    GeoPosition? planFrom,
+    GeoPosition? planTo,
     GeoPosition? me,
     MapFocus? focus,
   }) {
@@ -231,9 +244,13 @@ class NetworkOverlayBuilder {
       _meKey = me;
       _me = me == null ? emptyCollection : featureCollection([_point(me, {})]);
     }
-    if (!identical(plan, _planKey)) {
-      _planKey = plan;
-      _plan = planCollection(catalog, plan);
+    final planKey = _planKey;
+    if (planKey == null ||
+        !identical(plan, planKey.$1) ||
+        !identical(planFrom, planKey.$2) ||
+        !identical(planTo, planKey.$3)) {
+      _planKey = (plan, planFrom, planTo);
+      _plan = planCollection(catalog, plan, from: planFrom, to: planTo);
     }
     final routeKey = (routeLineId, routeShapeId);
     if (routeKey != _routeKey) {

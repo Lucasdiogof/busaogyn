@@ -209,6 +209,7 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
 
   TripOption? _shownPlan;
   (String?, String?) _plannerEnds = (null, null);
+  (GeoPosition?, GeoPosition?) _plannerPoints = (null, null);
 
   /// "Perto de mim" (só com catálogo): a posição vive só aqui, em memória.
   NearbyController? _nearbyController;
@@ -261,6 +262,17 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
         : null;
     _plannerEnds = ends;
     if (changed != null && option == null) _focusOnStop(changed);
+    // Origem/destino por coordenada (localização ou toque): o mapa vai até lá.
+    final points = (planner.originPoint, planner.destinationPoint);
+    final newPoint = !identical(points.$1, _plannerPoints.$1)
+        ? points.$1
+        : !identical(points.$2, _plannerPoints.$2)
+        ? points.$2
+        : null;
+    _plannerPoints = points;
+    if (newPoint != null && option == null) {
+      _focus = MapFocus.point(++_focusSerial, newPoint);
+    }
     final reframe = planner.selectionSerial != _planSelectionSerial;
     _planSelectionSerial = planner.selectionSerial;
     setState(() {
@@ -281,6 +293,12 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
         }
       }
     });
+  }
+
+  /// Toque numa coordenada livre: vira origem/destino se o planejador estiver
+  /// esperando; fora disso não faz nada.
+  void _onMapPoint(GeoPosition point) {
+    _planner?.pickPoint(point);
   }
 
   /// Toque num ponto do mapa: preenche o campo do planejador, se ele estiver
@@ -875,8 +893,15 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
                     routeShapeId: _routeShape,
                     focus: _focus,
                     plan: _shownPlan,
+                    planFrom: _planner?.active ?? false
+                        ? _planner!.originPoint
+                        : null,
+                    planTo: _planner?.active ?? false
+                        ? _planner!.destinationPoint
+                        : null,
                     me: _nearbyController?.fix?.position,
                     onStopTap: _onMapStopTap,
+                    onMapPoint: _onMapPoint,
                   ),
                 ),
               ),
@@ -1632,8 +1657,11 @@ class _MapBinding extends StatelessWidget {
     this.routeShapeId,
     this.focus,
     this.plan,
+    this.planFrom,
+    this.planTo,
     this.me,
     this.onStopTap,
+    this.onMapPoint,
   });
 
   /// Posição do passageiro, só depois de "Perto de mim".
@@ -1641,6 +1669,11 @@ class _MapBinding extends StatelessWidget {
 
   /// Viagem planejada selecionada (só desenho; não é rastreamento).
   final TripOption? plan;
+
+  /// Origem/destino escolhidos por coordenada (só marcadores).
+  final GeoPosition? planFrom;
+  final GeoPosition? planTo;
+  final ValueChanged<GeoPosition>? onMapPoint;
 
   /// Rede do catálogo de desenvolvimento; `null` = mapa de sempre.
   final NetworkOverlayBuilder? network;
@@ -1714,6 +1747,8 @@ class _MapBinding extends StatelessWidget {
       routeShapeId: routeShapeId,
       trackMatch: match,
       plan: plan,
+      planFrom: planFrom,
+      planTo: planTo,
       me: me,
       focus: focus,
     );
@@ -1736,6 +1771,7 @@ class _MapBinding extends StatelessWidget {
           builder: (context, secondaries) => TransitMap(
             network: _overlay(data, match),
             onStopTap: onStopTap,
+            onMapPoint: onMapPoint,
             secondaryVehicles: secondaries,
             onSecondaryTap: onSecondaryTap,
             onTrackedTap: onTrackedTap,

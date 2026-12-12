@@ -22,6 +22,9 @@ import 'share_texts.dart';
 
 enum PlannerField { origin, destination }
 
+/// Acima disto (linha reta) o cartão avisa para conferir o acesso.
+const _farWalkM = 400;
+
 /// Estado do planejador (fica com a página para sobreviver à troca de aba).
 /// Tudo local: os textos digitados não saem do aparelho.
 class TripPlannerController extends ChangeNotifier {
@@ -36,6 +39,13 @@ class TripPlannerController extends ChangeNotifier {
   /// memória e nunca é gravada nem enviada.
   GeoPosition? originPoint;
   double? originAccuracyM;
+
+  /// `true`: a origem por coordenada veio da localização do aparelho (senão,
+  /// do toque no mapa).
+  bool originIsMyLocation = false;
+
+  /// Destino por coordenada (toque no mapa).
+  GeoPosition? destinationPoint;
   bool locating = false;
   LocationProblem? locationProblem;
 
@@ -68,7 +78,8 @@ class TripPlannerController extends ChangeNotifier {
   }
 
   bool get hasOrigin => origin != null || originPoint != null;
-  bool get canSearch => hasOrigin && destination != null;
+  bool get hasDestination => destination != null || destinationPoint != null;
+  bool get canSearch => hasOrigin && hasDestination;
 
   /// Viagens salvas guardam pontos do catálogo, não coordenadas.
   bool get canSave => origin != null && destination != null;
@@ -88,6 +99,7 @@ class TripPlannerController extends ChangeNotifier {
     originPoint = null;
     locationProblem = null;
     destination = null;
+    destinationPoint = null;
     picking = null;
     _invalidate();
     notifyListeners();
@@ -108,9 +120,11 @@ class TripPlannerController extends ChangeNotifier {
     if (field == PlannerField.origin) {
       origin = stopId;
       originPoint = null;
+      originIsMyLocation = false;
       locationProblem = null;
     } else {
       destination = stopId;
+      destinationPoint = null;
     }
     picking = null;
     _invalidate();
@@ -128,6 +142,7 @@ class TripPlannerController extends ChangeNotifier {
       origin = null;
       originPoint = fix.position;
       originAccuracyM = fix.accuracyM;
+      originIsMyLocation = true;
       picking = null;
       _invalidate();
     } on LocationFailure catch (e) {
@@ -138,10 +153,15 @@ class TripPlannerController extends ChangeNotifier {
   }
 
   void swap() {
-    if (originPoint != null) return;
+    // A precisão e o rótulo "minha localização" não passam para o destino.
+    final fromPoint = originPoint;
     final previous = origin;
     origin = destination;
+    originPoint = destinationPoint;
+    originIsMyLocation = false;
+    originAccuracyM = null;
     destination = previous;
+    destinationPoint = fromPoint;
     _invalidate();
     notifyListeners();
   }
@@ -153,6 +173,25 @@ class TripPlannerController extends ChangeNotifier {
 
   /// Toque num ponto do mapa: preenche o campo pendente. `false` quando não
   /// há campo esperando (o toque segue o fluxo normal do mapa).
+  /// Toque numa coordenada livre do mapa: preenche o campo pendente.
+  bool pickPoint(GeoPosition point) {
+    final field = picking;
+    if (!active || field == null) return false;
+    if (field == PlannerField.origin) {
+      origin = null;
+      originPoint = point;
+      originIsMyLocation = false;
+      originAccuracyM = null;
+    } else {
+      destination = null;
+      destinationPoint = point;
+    }
+    picking = null;
+    _invalidate();
+    notifyListeners();
+    return true;
+  }
+
   bool pickFromMap(String stopId) {
     final field = picking;
     if (!active || field == null) return false;
@@ -162,23 +201,28 @@ class TripPlannerController extends ChangeNotifier {
 
   void search() {
     if (!canSearch) return;
-    final to = destination!;
-    if (origin case final from?) {
-      final result = planner.plan(from, to);
+    if (origin case final from? when destination != null) {
+      final result = planner.plan(from, destination!);
       pointPlan = null;
       plan = result;
       shown = result.status == TripPlanStatus.ok
           ? [for (final t in result.options) PointTripOption(t, 0, 0)]
           : const [];
     } else {
-      final stop = catalog.stop(to);
-      final target = stop == null ? null : stopPosition(stop);
-      if (target == null) {
+      GeoPosition? positionOf(String? id, GeoPosition? point) {
+        if (point != null) return point;
+        final stop = id == null ? null : catalog.stop(id);
+        return stop == null ? null : stopPosition(stop);
+      }
+
+      final source = positionOf(origin, originPoint);
+      final target = positionOf(destination, destinationPoint);
+      if (source == null || target == null) {
         pointPlan = null;
         plan = const TripPlan(TripPlanStatus.unknownStop);
         shown = const [];
       } else {
-        final result = planBetweenPoints(planner, originPoint!, target);
+        final result = planBetweenPoints(planner, source, target);
         pointPlan = result;
         shown = result.options;
         plan = switch (result.status) {
@@ -318,7 +362,7 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // O título fica no cabeçalho da tela; aqui só salvar e limpar.
-            if (_c.hasOrigin || _c.destination != null)
+            if (_c.hasOrigin || _c.hasDestination)
               // Wrap: com fonte grande os botões descem em vez de transbordar.
               Wrap(
                 alignment: _c.canSave && widget.onToggleSave != null
@@ -361,11 +405,7 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
               child: IconButton(
                 key: const ValueKey('planner-swap'),
                 tooltip: l10n.plannerSwap,
-                onPressed:
-                    _c.originPoint != null ||
-                        (_c.origin == null && _c.destination == null)
-                    ? null
-                    : _c.swap,
+                onPressed: !_c.hasOrigin && !_c.hasDestination ? null : _c.swap,
                 icon: const Icon(Icons.swap_vert_rounded),
               ),
             ),
@@ -392,11 +432,14 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
         ? l10n.plannerOrigin
         : l10n.plannerDestination;
     final picking = _c.picking == field;
-    if (field == PlannerField.origin && _c.originPoint != null) {
+    final point = field == PlannerField.origin
+        ? _c.originPoint
+        : _c.destinationPoint;
+    if (point != null) {
       return Semantics(
         container: true,
         child: Container(
-          key: const ValueKey('planner-origin-point'),
+          key: ValueKey('planner-${field.name}-point'),
           padding: const EdgeInsets.fromLTRB(Space.sm, Space.xs, 0, Space.xs),
           decoration: BoxDecoration(
             color: tokens.card,
@@ -405,7 +448,12 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
           ),
           child: Row(
             children: [
-              Icon(Icons.my_location_rounded, color: tokens.accentText),
+              Icon(
+                field == PlannerField.origin && _c.originIsMyLocation
+                    ? Icons.my_location_rounded
+                    : Icons.location_searching_rounded,
+                color: tokens.accentText,
+              ),
               const SizedBox(width: Space.xs),
               Expanded(
                 child: Column(
@@ -416,22 +464,28 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
                       style: TextStyle(fontSize: 12, color: tokens.mutedText),
                     ),
                     Text(
-                      l10n.plannerMyLocation,
+                      field == PlannerField.origin && _c.originIsMyLocation
+                          ? l10n.plannerMyLocation
+                          : l10n.plannerMapPoint,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: tokens.strongText,
                       ),
                     ),
-                    if (_c.originAccuracyM case final accuracy?)
+                    if (field == PlannerField.origin &&
+                        _c.originIsMyLocation &&
+                        _c.originAccuracyM != null)
                       Text(
-                        l10n.plannerLocationAccuracy(accuracy.round()),
+                        l10n.plannerLocationAccuracy(
+                          _c.originAccuracyM!.round(),
+                        ),
                         style: TextStyle(fontSize: 12, color: tokens.mutedText),
                       ),
                   ],
                 ),
               ),
               IconButton(
-                key: const ValueKey('planner-clear-origin'),
+                key: ValueKey('planner-clear-${field.name}'),
                 tooltip: l10n.clearCode,
                 onPressed: () => _c.set(field, null),
                 icon: const Icon(Icons.close_rounded),
@@ -724,9 +778,16 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
           winners: i < _c.shown.length
               ? _c.winners(_c.shown[i])
               : const <PlanCriterion>{},
-          fare: estimateFare([
-            for (final l in plan.options[i].legs) l.shape.lineId,
-          ], _c.payment),
+          fare: estimateFare(
+            [for (final l in plan.options[i].legs) l.shape.lineId],
+            _c.payment,
+            firstTransferAtTerminal:
+                plan.options[i].legs.length > 1 &&
+                _c.catalog
+                        .stop(plan.options[i].legs.first.alight.stopId)
+                        ?.kind ==
+                    CatalogStopKind.terminal,
+          ),
           selected: _c.selected == i,
           onSelect: () => _c.select(i),
           onOpenStop: widget.onOpenStop,
@@ -1018,6 +1079,13 @@ class _OptionCard extends StatelessWidget {
                   tokens,
                   Icons.directions_walk_rounded,
                   l10n.plannerWalkFrom(point!.egressM),
+                ),
+              if (point != null &&
+                  (point!.accessM > _farWalkM || point!.egressM > _farWalkM))
+                _noteRow(
+                  tokens,
+                  Icons.info_outline_rounded,
+                  l10n.plannerWalkFar,
                 ),
               const SizedBox(height: Space.xxs),
               _FareLine(
@@ -1330,20 +1398,15 @@ class _FareLine extends StatelessWidget {
     FareNote.halfFareFeederCompletes => l10n.fareNoteHalfFeeder,
     FareNote.halfFareAfterFirst => l10n.fareNoteHalfAfterFirst,
     FareNote.beyondIntegrationLimit => l10n.fareNoteBeyondLimit,
-    FareNote.worstCasePerBoarding => l10n.fareNoteWorstCase,
+    FareNote.halfFareNeedsTerminal => l10n.fareNoteHalfNeedsTerminal,
     FareNote.noBoardings => l10n.fareUndetermined,
   };
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final min = fare.minCents;
-    final max = fare.maxCents;
-    final value = min == null || max == null
-        ? l10n.fareUndetermined
-        : min == max
-        ? formatReais(min)
-        : l10n.fareRange(formatReais(min), formatReais(max));
+    final cents = fare.cents;
+    final value = cents == null ? l10n.fareUndetermined : formatReais(cents);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1365,10 +1428,31 @@ class _FareLine extends StatelessWidget {
           ),
           style: const TextStyle(fontSize: 13.5),
         ),
+        // A condição fica logo abaixo do valor, com destaque.
         for (final n in fare.notes)
-          Text(
-            '• ${_note(n)}',
-            style: TextStyle(fontSize: 12, color: tokens.mutedText),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 15,
+                  color: tokens.unconfirmed,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    _note(n),
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.35,
+                      color: tokens.softText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
       ],
     );

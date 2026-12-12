@@ -1429,7 +1429,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String plannerPicking(String field) {
-    return 'Toque num ponto no mapa para definir: $field.';
+    return 'Toque no mapa para definir: $field. Num ponto de ônibus, ele é escolhido; em outro lugar, usamos os pontos próximos (distâncias em linha reta).';
   }
 
   @override
@@ -1885,7 +1885,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sortTransfers => 'Menos baldeações';
 
   @override
-  String get sortWalk => 'Menos caminhada';
+  String get sortWalk => 'Pontos mais próximos';
 
   @override
   String get sortDistance => 'Menor distância';
@@ -1919,22 +1919,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String plannerWalkTo(int meters) {
-    return 'Caminhe ~$meters m (linha reta) até o ponto de embarque.';
+    return 'Ponto de embarque a ~$meters m em linha reta; o caminho a pé pode ser maior.';
   }
 
   @override
   String plannerWalkFrom(int meters) {
-    return 'Depois, ~$meters m (linha reta) até o destino.';
+    return 'Do desembarque ao destino: ~$meters m em linha reta; o caminho a pé pode ser maior.';
   }
 
   @override
   String plannerSummary(String km, int walk) {
-    return '$km km de ônibus · caminhada ~$walk m em linha reta';
+    return '$km km de ônibus · ~$walk m em linha reta até os pontos (não é percurso a pé)';
   }
 
   @override
   String get plannerWalkNote =>
-      'Caminhadas em linha reta: calçadas e travessias não são conhecidas, então o caminho real pode ser maior.';
+      'As distâncias até os pontos são em linha reta, não são o percurso a pé. Calçadas, travessias e acessos não são conhecidos e nenhum caminho é desenhado.';
 
   @override
   String get fareLabel => 'Tarifa';
@@ -1943,17 +1943,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fareUndetermined => 'Valor a confirmar com a RMTC';
 
   @override
-  String fareRange(String min, String max) {
-    return '$min a $max';
-  }
-
-  @override
   String get fareNoteWithinWindow =>
-      'Vale se todos os embarques ocorrerem em até 2h30 do primeiro.';
+      'Só vale se todos os embarques forem em até 2h30 do primeiro. O tempo desta viagem não é conhecido, então o valor não é garantido; fora da janela pode custar mais.';
 
   @override
   String get fareNoteNeedsBusaoCard =>
-      'A integração gratuita só está documentada para o Cartão Bilhete Único.';
+      'Com este meio de pagamento a integração gratuita não está documentada: cada embarque pode ser cobrado.';
 
   @override
   String get fareNoteHalfFeeder =>
@@ -1968,10 +1963,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mais ônibus que as 4 integrações gratuitas: a regra não é publicada.';
 
   @override
-  String get fareNoteWorstCase => 'Pior caso: tarifa cheia a cada embarque.';
-
-  @override
   String fareReference(String date) {
     return 'Regras conferidas em $date nas páginas da RMTC (Bilhete Único, Meia Tarifa e BRT). Elas não informam data de vigência; confirme na RMTC.';
   }
+
+  @override
+  String get plannerWalkFar =>
+      'Distância grande em linha reta: confira o acesso e a travessia antes de sair.';
+
+  @override
+  String get fareNoteHalfNeedsTerminal =>
+      'Alimentadora de Meia Tarifa: o complemento de R\$ 2,15 é pago no terminal, e esta troca não é em terminal.';
+
+  @override
+  String get plannerMapPoint => 'Ponto escolhido no mapa';
 }

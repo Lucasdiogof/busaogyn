@@ -366,7 +366,7 @@
   "plannerDestination": "Destino",
   "plannerSearchHint": "Código, calle, barrio o ciudad",
   "plannerPickOnMap": "Elegir en el mapa",
-  "plannerPicking": "Toque una parada en el mapa para definir: {field}.",
+  "plannerPicking": "Toca el mapa para definir: {field}. En una parada se elige esa parada; en otro lugar se usan las paradas cercanas (distancias en línea recta).",
   "plannerSwap": "Invertir origen y destino",
   "plannerSearch": "Buscar viajes",
   "plannerClose": "Cerrar planificador",
@@ -573,7 +573,7 @@
   "plannerPaymentTitle": "¿Cómo pagas?",
   "sortRecommended": "Recomendada",
   "sortTransfers": "Menos transbordos",
-  "sortWalk": "Menos caminata",
+  "sortWalk": "Paradas más cercanas",
   "sortDistance": "Menor distancia",
   "sortReliable": "Más confiable",
   "payBusaoCard": "Tarjeta Bilhete Único",
@@ -583,7 +583,7 @@
   "plannerPointNoStopOrigin": "No hay parada con recorrido conocido a menos de 800 m (línea recta) del origen. Prueba otro origen.",
   "plannerPointNoStopDestination": "No hay parada con recorrido conocido a menos de 800 m (línea recta) del destino. Prueba otro destino.",
   "plannerPointSamePlace": "Origen y destino están prácticamente en el mismo lugar.",
-  "plannerWalkTo": "Camina ~{meters} m (línea recta) hasta la parada de abordaje.",
+  "plannerWalkTo": "Parada de abordaje a ~{meters} m en línea recta; el camino a pie puede ser mayor.",
   "@plannerWalkTo": {
     "placeholders": {
       "meters": {
@@ -591,7 +591,7 @@
       }
     }
   },
-  "plannerWalkFrom": "Luego, ~{meters} m (línea recta) hasta el destino.",
+  "plannerWalkFrom": "De la parada al destino: ~{meters} m en línea recta; el camino a pie puede ser mayor.",
   "@plannerWalkFrom": {
     "placeholders": {
       "meters": {
@@ -599,7 +599,7 @@
       }
     }
   },
-  "plannerSummary": "{km} km en autobús · caminata ~{walk} m en línea recta",
+  "plannerSummary": "{km} km en autobús · ~{walk} m en línea recta hasta las paradas (no es un recorrido a pie)",
   "@plannerSummary": {
     "placeholders": {
       "km": {
@@ -610,26 +610,14 @@
       }
     }
   },
-  "plannerWalkNote": "Las caminatas se miden en línea recta: no se conocen aceras ni cruces, así que el camino real puede ser mayor.",
+  "plannerWalkNote": "Las distancias hasta las paradas son en línea recta, no recorridos a pie. No se conocen aceras, cruces ni accesos y no se dibuja ningún camino.",
   "fareLabel": "Tarifa",
   "fareUndetermined": "Valor por confirmar con la RMTC",
-  "fareRange": "{min} a {max}",
-  "@fareRange": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "fareNoteWithinWindow": "Vale si todos los abordajes ocurren dentro de 2h30 del primero.",
-  "fareNoteNeedsBusaoCard": "La integración gratuita solo está documentada para la tarjeta Bilhete Único.",
+  "fareNoteWithinWindow": "Solo vale si todos los abordajes ocurren dentro de 2h30 del primero. La duración de este viaje se desconoce, así que el valor no está garantizado; fuera de la ventana puede costar más.",
+  "fareNoteNeedsBusaoCard": "Con este medio de pago la integración gratuita no está documentada: cada abordaje puede cobrarse.",
   "fareNoteHalfFeeder": "Alimentadora con media tarifa: R$ 2,15 al abordar; para seguir, otros R$ 2,15 en la terminal.",
   "fareNoteHalfAfterFirst": "Hay una alimentadora de media tarifa después del primer autobús: la regla de integración no es pública.",
   "fareNoteBeyondLimit": "Más autobuses que las 4 integraciones gratuitas: la regla no es pública.",
-  "fareNoteWorstCase": "Peor caso: tarifa completa en cada abordaje.",
   "fareReference": "Reglas verificadas el {date} en las páginas de la RMTC (Bilhete Único, Meia Tarifa y BRT). No informan fecha de vigencia; confirma con la RMTC.",
   "@fareReference": {
     "placeholders": {
@@ -637,5 +625,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "plannerWalkFar": "Distancia grande en línea recta: revisa el acceso y los cruces antes de salir.",
+  "fareNoteHalfNeedsTerminal": "Alimentadora de media tarifa: el complemento de R$ 2,15 se paga en la terminal, y este transbordo no es en terminal.",
+  "plannerMapPoint": "Punto elegido en el mapa"
 }

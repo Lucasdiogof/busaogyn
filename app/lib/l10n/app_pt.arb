@@ -1274,7 +1274,7 @@
   "plannerDestination": "Destino",
   "plannerSearchHint": "Código, rua, bairro ou cidade",
   "plannerPickOnMap": "Escolher no mapa",
-  "plannerPicking": "Toque num ponto no mapa para definir: {field}.",
+  "plannerPicking": "Toque no mapa para definir: {field}. Num ponto de ônibus, ele é escolhido; em outro lugar, usamos os pontos próximos (distâncias em linha reta).",
   "@plannerPicking": {
     "placeholders": {
       "field": {
@@ -1579,7 +1579,7 @@
   "@sortRecommended": {},
   "sortTransfers": "Menos baldeações",
   "@sortTransfers": {},
-  "sortWalk": "Menos caminhada",
+  "sortWalk": "Pontos mais próximos",
   "@sortWalk": {},
   "sortDistance": "Menor distância",
   "@sortDistance": {},
@@ -1599,7 +1599,7 @@
   "@plannerPointNoStopDestination": {},
   "plannerPointSamePlace": "Origem e destino estão praticamente no mesmo lugar.",
   "@plannerPointSamePlace": {},
-  "plannerWalkTo": "Caminhe ~{meters} m (linha reta) até o ponto de embarque.",
+  "plannerWalkTo": "Ponto de embarque a ~{meters} m em linha reta; o caminho a pé pode ser maior.",
   "@plannerWalkTo": {
     "placeholders": {
       "meters": {
@@ -1607,7 +1607,7 @@
       }
     }
   },
-  "plannerWalkFrom": "Depois, ~{meters} m (linha reta) até o destino.",
+  "plannerWalkFrom": "Do desembarque ao destino: ~{meters} m em linha reta; o caminho a pé pode ser maior.",
   "@plannerWalkFrom": {
     "placeholders": {
       "meters": {
@@ -1615,7 +1615,7 @@
       }
     }
   },
-  "plannerSummary": "{km} km de ônibus · caminhada ~{walk} m em linha reta",
+  "plannerSummary": "{km} km de ônibus · ~{walk} m em linha reta até os pontos (não é percurso a pé)",
   "@plannerSummary": {
     "placeholders": {
       "km": {
@@ -1626,26 +1626,15 @@
       }
     }
   },
-  "plannerWalkNote": "Caminhadas em linha reta: calçadas e travessias não são conhecidas, então o caminho real pode ser maior.",
+  "plannerWalkNote": "As distâncias até os pontos são em linha reta, não são o percurso a pé. Calçadas, travessias e acessos não são conhecidos e nenhum caminho é desenhado.",
   "@plannerWalkNote": {},
   "fareLabel": "Tarifa",
   "@fareLabel": {},
   "fareUndetermined": "Valor a confirmar com a RMTC",
   "@fareUndetermined": {},
-  "fareRange": "{min} a {max}",
-  "@fareRange": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "fareNoteWithinWindow": "Vale se todos os embarques ocorrerem em até 2h30 do primeiro.",
+  "fareNoteWithinWindow": "Só vale se todos os embarques forem em até 2h30 do primeiro. O tempo desta viagem não é conhecido, então o valor não é garantido; fora da janela pode custar mais.",
   "@fareNoteWithinWindow": {},
-  "fareNoteNeedsBusaoCard": "A integração gratuita só está documentada para o Cartão Bilhete Único.",
+  "fareNoteNeedsBusaoCard": "Com este meio de pagamento a integração gratuita não está documentada: cada embarque pode ser cobrado.",
   "@fareNoteNeedsBusaoCard": {},
   "fareNoteHalfFeeder": "Alimentadora com Meia Tarifa: R$ 2,15 no embarque; para seguir viagem, mais R$ 2,15 no terminal.",
   "@fareNoteHalfFeeder": {},
@@ -1653,8 +1642,6 @@
   "@fareNoteHalfAfterFirst": {},
   "fareNoteBeyondLimit": "Mais ônibus que as 4 integrações gratuitas: a regra não é publicada.",
   "@fareNoteBeyondLimit": {},
-  "fareNoteWorstCase": "Pior caso: tarifa cheia a cada embarque.",
-  "@fareNoteWorstCase": {},
   "fareReference": "Regras conferidas em {date} nas páginas da RMTC (Bilhete Único, Meia Tarifa e BRT). Elas não informam data de vigência; confirme na RMTC.",
   "@fareReference": {
     "placeholders": {
@@ -1662,5 +1649,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "plannerWalkFar": "Distância grande em linha reta: confira o acesso e a travessia antes de sair.",
+  "@plannerWalkFar": {},
+  "fareNoteHalfNeedsTerminal": "Alimentadora de Meia Tarifa: o complemento de R$ 2,15 é pago no terminal, e esta troca não é em terminal.",
+  "@fareNoteHalfNeedsTerminal": {},
+  "plannerMapPoint": "Ponto escolhido no mapa",
+  "@plannerMapPoint": {}
 }

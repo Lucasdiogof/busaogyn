@@ -10,24 +10,25 @@ enum FareStatus {
   /// Valor calculado pelas regras, ainda sujeito às condições em [FareNote].
   conditional,
 
-  /// Faixa de valores: as regras não dizem qual vale.
-  range,
-
   /// Não dá para calcular com segurança: confirmar com a RMTC.
   undetermined,
 }
 
 /// Condições e limites que o passageiro precisa ver junto do valor.
 enum FareNote {
-  /// Vale se todos os embarques ocorrerem dentro da janela de 2h30 do 1º.
+  /// Vale se todos os embarques ocorrerem dentro da janela de 2h30 do 1º. Como
+  /// o app não sabe a duração da viagem, essa condição nunca é dispensada.
   withinWindow,
 
-  /// Integração gratuita só vale no Cartão Bilhete Único.
+  /// Integração gratuita só está documentada para o Cartão Bilhete Único.
   integrationNeedsBusaoCard,
 
   /// Meia Tarifa na alimentadora; o restante da viagem completa R$ 4,30 no
   /// terminal.
   halfFareFeederCompletes,
+
+  /// Alimentadora de Meia Tarifa seguida de troca fora de terminal.
+  halfFareNeedsTerminal,
 
   /// Alimentadora de Meia Tarifa depois do 1º ônibus: regra não publicada.
   halfFareAfterFirst,
@@ -35,37 +36,31 @@ enum FareNote {
   /// Mais embarques que o limite de integrações: regra não publicada.
   beyondIntegrationLimit,
 
-  /// Meio de pagamento sem integração documentada: pior caso por embarque.
-  worstCasePerBoarding,
-
   /// Sem linhas para calcular.
   noBoardings,
 }
 
 @immutable
 class FareEstimate {
-  const FareEstimate(
-    this.status, {
-    this.minCents,
-    this.maxCents,
-    this.notes = const [],
-  });
+  const FareEstimate(this.status, {this.cents, this.notes = const []});
 
   final FareStatus status;
 
-  /// Valor (ou limite inferior da faixa). `null` quando indeterminado.
-  final int? minCents;
-  final int? maxCents;
+  /// Valor condicionado às [notes]. `null` quando indeterminado.
+  final int? cents;
   final List<FareNote> notes;
-
-  bool get isRange => status == FareStatus.range && minCents != maxCents;
 }
 
 /// Calcula a tarifa de uma viagem a partir das linhas, na ordem dos embarques.
 /// Não conhece rotas nem tempo: o roteamento só entrega os códigos de linha.
+///
+/// Só devolve valor onde as fontes oficiais o sustentam; no resto, indeterminado
+/// (nunca uma faixa inventada). [firstTransferAtTerminal] diz se a 1ª troca é
+/// num terminal (o complemento da Meia Tarifa é pago lá).
 FareEstimate estimateFare(
   List<String> lineIds,
   PaymentMethod method, {
+  bool firstTransferAtTerminal = false,
   FareRules? rules,
 }) {
   final r = rules ?? goianiaFareRules;
@@ -81,18 +76,14 @@ FareEstimate estimateFare(
   final n = lineIds.length;
 
   if (method != PaymentMethod.busaoCard) {
-    // Sem integração garantida: cada embarque pode custar a tarifa cheia.
-    // Uma alimentadora pode custar a Meia Tarifa, mas não está documentado
-    // fora do Bilhete Único: o mínimo fica em aberto.
-    final min = feeder.first ? r.halfFareCents : r.fullFareCents;
-    return FareEstimate(
-      FareStatus.range,
-      minCents: n == 1 ? min : r.fullFareCents,
-      maxCents: n * r.fullFareCents,
-      notes: [
-        FareNote.integrationNeedsBusaoCard,
-        if (n > 1) FareNote.worstCasePerBoarding,
-      ],
+    // A Meia Tarifa e a integração só estão documentadas com o Bilhete Único.
+    // Um único ônibus comum custa a tarifa integral de referência.
+    if (n == 1 && !feeder.first) {
+      return FareEstimate(FareStatus.conditional, cents: r.fullFareCents);
+    }
+    return const FareEstimate(
+      FareStatus.undetermined,
+      notes: [FareNote.integrationNeedsBusaoCard],
     );
   }
 
@@ -111,17 +102,21 @@ FareEstimate estimateFare(
   if (n == 1) {
     return FareEstimate(
       FareStatus.conditional,
-      minCents: feeder.first ? r.halfFareCents : r.fullFareCents,
-      maxCents: feeder.first ? r.halfFareCents : r.fullFareCents,
+      cents: feeder.first ? r.halfFareCents : r.fullFareCents,
       notes: [if (feeder.first) FareNote.halfFareFeederCompletes],
     );
   }
-  // 2+ ônibus: uma tarifa cheia cobre a viagem (a Meia Tarifa da alimentadora
-  // se completa no terminal até o mesmo valor).
+  if (feeder.first && !firstTransferAtTerminal) {
+    return const FareEstimate(
+      FareStatus.undetermined,
+      notes: [FareNote.halfFareNeedsTerminal],
+    );
+  }
+  // 2+ ônibus: uma tarifa cobre a viagem só dentro da janela de 2h30, que o
+  // app não consegue comprovar.
   return FareEstimate(
     FareStatus.conditional,
-    minCents: r.fullFareCents,
-    maxCents: r.fullFareCents,
+    cents: r.fullFareCents,
     notes: [
       if (feeder.first) FareNote.halfFareFeederCompletes,
       FareNote.withinWindow,

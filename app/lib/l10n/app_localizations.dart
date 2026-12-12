@@ -2308,7 +2308,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerPicking.
   ///
   /// In pt, this message translates to:
-  /// **'Toque num ponto no mapa para definir: {field}.'**
+  /// **'Toque no mapa para definir: {field}. Num ponto de ônibus, ele é escolhido; em outro lugar, usamos os pontos próximos (distâncias em linha reta).'**
   String plannerPicking(String field);
 
   /// No description provided for @plannerSwap.
@@ -3022,7 +3022,7 @@ abstract class AppLocalizations {
   /// No description provided for @sortWalk.
   ///
   /// In pt, this message translates to:
-  /// **'Menos caminhada'**
+  /// **'Pontos mais próximos'**
   String get sortWalk;
 
   /// No description provided for @sortDistance.
@@ -3082,25 +3082,25 @@ abstract class AppLocalizations {
   /// No description provided for @plannerWalkTo.
   ///
   /// In pt, this message translates to:
-  /// **'Caminhe ~{meters} m (linha reta) até o ponto de embarque.'**
+  /// **'Ponto de embarque a ~{meters} m em linha reta; o caminho a pé pode ser maior.'**
   String plannerWalkTo(int meters);
 
   /// No description provided for @plannerWalkFrom.
   ///
   /// In pt, this message translates to:
-  /// **'Depois, ~{meters} m (linha reta) até o destino.'**
+  /// **'Do desembarque ao destino: ~{meters} m em linha reta; o caminho a pé pode ser maior.'**
   String plannerWalkFrom(int meters);
 
   /// No description provided for @plannerSummary.
   ///
   /// In pt, this message translates to:
-  /// **'{km} km de ônibus · caminhada ~{walk} m em linha reta'**
+  /// **'{km} km de ônibus · ~{walk} m em linha reta até os pontos (não é percurso a pé)'**
   String plannerSummary(String km, int walk);
 
   /// No description provided for @plannerWalkNote.
   ///
   /// In pt, this message translates to:
-  /// **'Caminhadas em linha reta: calçadas e travessias não são conhecidas, então o caminho real pode ser maior.'**
+  /// **'As distâncias até os pontos são em linha reta, não são o percurso a pé. Calçadas, travessias e acessos não são conhecidos e nenhum caminho é desenhado.'**
   String get plannerWalkNote;
 
   /// No description provided for @fareLabel.
@@ -3115,22 +3115,16 @@ abstract class AppLocalizations {
   /// **'Valor a confirmar com a RMTC'**
   String get fareUndetermined;
 
-  /// No description provided for @fareRange.
-  ///
-  /// In pt, this message translates to:
-  /// **'{min} a {max}'**
-  String fareRange(String min, String max);
-
   /// No description provided for @fareNoteWithinWindow.
   ///
   /// In pt, this message translates to:
-  /// **'Vale se todos os embarques ocorrerem em até 2h30 do primeiro.'**
+  /// **'Só vale se todos os embarques forem em até 2h30 do primeiro. O tempo desta viagem não é conhecido, então o valor não é garantido; fora da janela pode custar mais.'**
   String get fareNoteWithinWindow;
 
   /// No description provided for @fareNoteNeedsBusaoCard.
   ///
   /// In pt, this message translates to:
-  /// **'A integração gratuita só está documentada para o Cartão Bilhete Único.'**
+  /// **'Com este meio de pagamento a integração gratuita não está documentada: cada embarque pode ser cobrado.'**
   String get fareNoteNeedsBusaoCard;
 
   /// No description provided for @fareNoteHalfFeeder.
@@ -3151,17 +3145,29 @@ abstract class AppLocalizations {
   /// **'Mais ônibus que as 4 integrações gratuitas: a regra não é publicada.'**
   String get fareNoteBeyondLimit;
 
-  /// No description provided for @fareNoteWorstCase.
-  ///
-  /// In pt, this message translates to:
-  /// **'Pior caso: tarifa cheia a cada embarque.'**
-  String get fareNoteWorstCase;
-
   /// No description provided for @fareReference.
   ///
   /// In pt, this message translates to:
   /// **'Regras conferidas em {date} nas páginas da RMTC (Bilhete Único, Meia Tarifa e BRT). Elas não informam data de vigência; confirme na RMTC.'**
   String fareReference(String date);
+
+  /// No description provided for @plannerWalkFar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distância grande em linha reta: confira o acesso e a travessia antes de sair.'**
+  String get plannerWalkFar;
+
+  /// No description provided for @fareNoteHalfNeedsTerminal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alimentadora de Meia Tarifa: o complemento de R\$ 2,15 é pago no terminal, e esta troca não é em terminal.'**
+  String get fareNoteHalfNeedsTerminal;
+
+  /// No description provided for @plannerMapPoint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto escolhido no mapa'**
+  String get plannerMapPoint;
 }
 
 class _AppLocalizationsDelegate

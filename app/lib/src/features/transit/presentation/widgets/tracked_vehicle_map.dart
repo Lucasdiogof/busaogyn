@@ -81,6 +81,7 @@ class TransitMap extends StatefulWidget {
     this.onSecondaryTap,
     this.onTrackedTap,
     this.onMapTap,
+    this.onMapPoint,
     this.network,
     this.onStopTap,
     this.mapBuilder,
@@ -140,6 +141,10 @@ class TransitMap extends StatefulWidget {
 
   /// Toque no mapa fora de qualquer ônibus.
   final VoidCallback? onMapTap;
+
+  /// Coordenada tocada que não é um ponto da rede (origem/destino livres do
+  /// planejador). Só dispara se nenhum ponto da rede foi tocado junto.
+  final ValueChanged<GeoPosition>? onMapPoint;
 
   /// Pontos e trajetos da rede (catálogo de desenvolvimento). `null` = o
   /// mapa de sempre, sem nenhuma camada extra.
@@ -322,6 +327,7 @@ class _TransitMapState extends State<TransitMap>
     _ticker.dispose();
     _controller?.onFeatureTapped.remove(_onFeatureTapped);
     _insetsTimer?.cancel();
+    _pointTimer?.cancel();
     _styleWatchdog?.cancel();
     widget.followController?.attach(null);
     _controller?.removeListener(_onControllerChanged);
@@ -805,6 +811,28 @@ class _TransitMapState extends State<TransitMap>
     );
   }
 
+  DateTime? _stopTapAt;
+  Timer? _pointTimer;
+
+  /// O plugin pode avisar o toque no mapa antes ou depois do toque no ponto:
+  /// espera um instante e só emite a coordenada se nenhum ponto foi tocado.
+  void _emitMapPoint(LatLng at) {
+    final handler = widget.onMapPoint;
+    if (handler == null) return;
+    final started = DateTime.now();
+    _pointTimer?.cancel();
+    _pointTimer = Timer(const Duration(milliseconds: 80), () {
+      final stopTap = _stopTapAt;
+      if (stopTap != null &&
+          stopTap.isAfter(
+            started.subtract(const Duration(milliseconds: 200)),
+          )) {
+        return;
+      }
+      handler(GeoPosition(latitude: at.latitude, longitude: at.longitude));
+    });
+  }
+
   void _onFeatureTapped(
     Point<double> point,
     LatLng coordinates,
@@ -818,7 +846,10 @@ class _TransitMapState extends State<TransitMap>
         layerId == netRouteStopsLayerId ||
         layerId == netPlanPointsLayerId) {
       // Feição sem identificador (o plugin manda "null") não abre ponto.
-      if (id.isNotEmpty && id != 'null') widget.onStopTap?.call(id);
+      if (id.isNotEmpty && id != 'null') {
+        _stopTapAt = DateTime.now();
+        widget.onStopTap?.call(id);
+      }
     }
     if (layerId == netClusterLayerId) unawaited(_zoomInto(coordinates));
   }
@@ -893,7 +924,10 @@ class _TransitMapState extends State<TransitMap>
       onStyleLoadedCallback: params.onStyleLoaded,
       onCameraMove: params.onCameraMove,
       onCameraIdle: params.onCameraIdle,
-      onMapClick: (_, _) => widget.onMapTap?.call(),
+      onMapClick: (_, coordinates) {
+        widget.onMapTap?.call();
+        _emitMapPoint(coordinates);
+      },
     );
   }
 

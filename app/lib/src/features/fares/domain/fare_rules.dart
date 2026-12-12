@@ -92,8 +92,14 @@ final goianiaFareRules = FareRules(
           'Sitpass Eventual ou cartão por aproximação.',
     ),
     FareSource(
+      'https://sat.redemobconsorcio.com.br/paravoce/bilheteunico',
+      'R\$ 4,30; até 4 integrações após o 1º embarque em 2h30 (conta a partir '
+          'do 1º embarque); integração só para o Bilhete Único, não para outros '
+          'cartões Sitpass; não informa o que ocorre fora do limite ou da janela.',
+    ),
+    FareSource(
       'https://www.sitpass.com.br/paravoce/bilheteunico',
-      'Citada como referência inicial; a página respondeu 403 e não foi lida.',
+      'Endereço antigo: respondeu 403 e não foi lido.',
     ),
   ],
 );

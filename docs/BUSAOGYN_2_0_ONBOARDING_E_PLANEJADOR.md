@@ -62,3 +62,25 @@ Planejador e catálogo continuam só com catálogo de desenvolvimento (`runBusao
 - Confirmar com a RMTC: vigência da tarifa, elegibilidade da Meia Tarifa, integração com Sitpass Eventual/cartão bancário, mistura de alimentadora e linha integral fora do terminal.
 - Liberar o planejador em produção só com licença do catálogo CMTC; então ligar `OnboardingPage.planner`.
 - iOS: compilar pelo CI (não houve build local). Pacote de screenshots da Etapa F: depois, com onboarding e planejador.
+
+## Fechamento (2026-12-12)
+
+### Tarifas (revisão contra fontes oficiais)
+- Sem faixas: meios que não são o Cartão Bilhete Único (cartão bancário, Sitpass Eventual, outros) só têm **tarifa integral de referência** para 1 ônibus comum; com integração ou alimentadora o resultado é **"Valor a confirmar"** (a integração só está documentada para o Bilhete Único).
+- Bilhete Único com 2+ ônibus: R$ 4,30 **condicionado** a todos os embarques em 2h30 do primeiro; como o app não conhece a duração, a condição é exibida junto do valor ("não garantido") e nunca dispensada.
+- Alimentadora (Meia Tarifa R$ 2,15) + troca: só com troca em **terminal** (complemento pago lá); fora de terminal ou alimentadora após o 1º ônibus = "Valor a confirmar".
+- Mais de 4 integrações: "Valor a confirmar". Fonte adicionada: sat.redemobconsorcio.com.br/paravoce/bilheteunico (sitpass.com.br respondeu 403). A lista de 61 alimentadoras pode estar defasada (rodapé 2025).
+- Não encontrado nas fontes: o que ocorre fora do limite/janela, mesma linha repetida, cartão bancário, Sitpass Eventual, QR code, dinheiro.
+
+### Distâncias em linha reta
+- "Menos caminhada" virou **"Pontos mais próximos"**; textos dizem "~X m em linha reta … o caminho a pé pode ser maior"; aviso quando acesso/saída > 400 m. Nenhum caminho de pedestre é desenhado nem se afirma travessia segura. Barreiras (avenidas, córregos) **não são detectadas**: não há dado; fica como limitação.
+
+### Origem/destino
+- Toque numa coordenada livre do mapa (callback `onMapPoint` no `TransitMap`, instância única do MapLibre preservada) define origem ou destino; marcadores próprios (`from`/`to`); inverter funciona com coordenadas; viagens salvas continuam só ponto→ponto. Sem geocodificação paga.
+
+### Teste do teclado (causa)
+- `_fieldInput.onChanged` agenda `Future.delayed(250 ms)` para `ensureVisible`. Antes, o `pumpAndSettle` passava de 250 ms (6 quadros) e disparava o timer; hoje a digitação assenta em 2 quadros (a mudança vem do planejador de 94e4da7, que reduziu a animação), deixando o timer pendente. O `pump(300 ms)` é legítimo (consome o timer real), não mascara corrida.
+
+### Verificação
+- SDK **Flutter 3.50.1** obrigatório (`/c/dev/personal-flutter/env.sh`); o do PATH (3.47.4) gera `pubspec.lock` errado e quebrou o CI do `d5e6f68`.
+- format/analyze limpos; 678 testes OK (3 ignorados); Web, APK e AAB release compilam; verificadores CMTC negativos OK e positivo (canário) detecta. Harness sintético local em `app/dev_catalog/` (gitignored).

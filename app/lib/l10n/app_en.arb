@@ -366,7 +366,7 @@
   "plannerDestination": "To",
   "plannerSearchHint": "Code, street, district or city",
   "plannerPickOnMap": "Pick on the map",
-  "plannerPicking": "Tap a stop on the map to set: {field}.",
+  "plannerPicking": "Tap the map to set: {field}. On a bus stop, that stop is used; elsewhere, nearby stops are used (straight-line distances).",
   "plannerSwap": "Swap origin and destination",
   "plannerSearch": "Find trips",
   "plannerClose": "Close planner",
@@ -573,7 +573,7 @@
   "plannerPaymentTitle": "How do you pay?",
   "sortRecommended": "Recommended",
   "sortTransfers": "Fewest transfers",
-  "sortWalk": "Least walking",
+  "sortWalk": "Closest stops",
   "sortDistance": "Shortest distance",
   "sortReliable": "Most reliable",
   "payBusaoCard": "Bilhete Único card",
@@ -583,7 +583,7 @@
   "plannerPointNoStopOrigin": "No stop with a known route within 800 m (straight line) of the origin. Try another origin.",
   "plannerPointNoStopDestination": "No stop with a known route within 800 m (straight line) of the destination. Try another destination.",
   "plannerPointSamePlace": "Origin and destination are practically the same place.",
-  "plannerWalkTo": "Walk ~{meters} m (straight line) to the boarding stop.",
+  "plannerWalkTo": "Boarding stop ~{meters} m away in a straight line; the walk may be longer.",
   "@plannerWalkTo": {
     "placeholders": {
       "meters": {
@@ -591,7 +591,7 @@
       }
     }
   },
-  "plannerWalkFrom": "Then ~{meters} m (straight line) to the destination.",
+  "plannerWalkFrom": "From the stop to the destination: ~{meters} m in a straight line; the walk may be longer.",
   "@plannerWalkFrom": {
     "placeholders": {
       "meters": {
@@ -599,7 +599,7 @@
       }
     }
   },
-  "plannerSummary": "{km} km by bus · walking ~{walk} m in a straight line",
+  "plannerSummary": "{km} km by bus · ~{walk} m straight line to the stops (not a walking route)",
   "@plannerSummary": {
     "placeholders": {
       "km": {
@@ -610,26 +610,14 @@
       }
     }
   },
-  "plannerWalkNote": "Walking is measured in a straight line: sidewalks and crossings are unknown, so the real path may be longer.",
+  "plannerWalkNote": "Distances to the stops are straight lines, not walking routes. Sidewalks, crossings and access are unknown and no path is drawn.",
   "fareLabel": "Fare",
   "fareUndetermined": "Amount to be confirmed with RMTC",
-  "fareRange": "{min} to {max}",
-  "@fareRange": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "fareNoteWithinWindow": "Applies if all boardings happen within 2h30 of the first.",
-  "fareNoteNeedsBusaoCard": "Free transfers are only documented for the Bilhete Único card.",
+  "fareNoteWithinWindow": "Only valid if every boarding happens within 2h30 of the first. This trip's duration is unknown, so the amount is not guaranteed; outside the window it may cost more.",
+  "fareNoteNeedsBusaoCard": "With this payment method free transfers are not documented: each boarding may be charged.",
   "fareNoteHalfFeeder": "Half-fare feeder line: R$ 2.15 on boarding; to continue, another R$ 2.15 at the terminal.",
   "fareNoteHalfAfterFirst": "A half-fare feeder line comes after the first bus: the transfer rule is not published.",
   "fareNoteBeyondLimit": "More buses than the 4 free transfers: the rule is not published.",
-  "fareNoteWorstCase": "Worst case: full fare on every boarding.",
   "fareReference": "Rules checked on {date} on the RMTC pages (Bilhete Único, Meia Tarifa and BRT). They give no effective date; confirm with RMTC.",
   "@fareReference": {
     "placeholders": {
@@ -637,5 +625,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "plannerWalkFar": "Long straight-line distance: check access and crossings before leaving.",
+  "fareNoteHalfNeedsTerminal": "Half-fare feeder line: the extra R$ 2.15 is paid at the terminal, and this transfer is not at a terminal.",
+  "plannerMapPoint": "Point chosen on the map"
 }
