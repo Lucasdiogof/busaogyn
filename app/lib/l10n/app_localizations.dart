@@ -2434,7 +2434,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerLeg.
   ///
   /// In pt, this message translates to:
-  /// **'{variant} · {direction} · {stops} paradas · {km} km pelo trajeto'**
+  /// **'{variant} · {direction} · {stops, plural, =0{0 paradas} =1{1 parada} other{{stops} paradas}} · {km} km pelo trajeto'**
   String plannerLeg(String direction, String km, int stops, String variant);
 
   /// No description provided for @plannerWalk.
@@ -3168,6 +3168,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ponto escolhido no mapa'**
   String get plannerMapPoint;
+
+  /// No description provided for @plannerRideOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'{km} km de ônibus'**
+  String plannerRideOnly(String km);
 }
 
 class _AppLocalizationsDelegate

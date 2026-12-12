@@ -84,3 +84,28 @@ Planejador e catálogo continuam só com catálogo de desenvolvimento (`runBusao
 ### Verificação
 - SDK **Flutter 3.50.1** obrigatório (`/c/dev/personal-flutter/env.sh`); o do PATH (3.47.4) gera `pubspec.lock` errado e quebrou o CI do `d5e6f68`.
 - format/analyze limpos; 678 testes OK (3 ignorados); Web, APK e AAB release compilam; verificadores CMTC negativos OK e positivo (canário) detecta. Harness sintético local em `app/dev_catalog/` (gitignored).
+
+## Auditoria visual do planejador e rede de QA fictícia (2026-12-12)
+
+### Alvo mínimo do iOS
+MapLibre iOS 7.0.0 (via `maplibre_gl` 0.28.0) exige iOS ≥ 15.5. Alinhado em `Podfile` (plataforma e pós-instalação), nas três configurações de `IPHONEOS_DEPLOYMENT_TARGET` do `project.pbxproj` e em `MinimumOSVersion` do `AppFrameworkInfo.plist`. CI do push `7af3309`: `flutter`, `build-android-web` e `build-ios` verdes.
+
+### Rede de QA 100% fictícia
+`test/support/qa_network.dart` (versionado) gera um catálogo com nomes, códigos e linhas inventados (não é dado da CMTC): direta (011, 033), baldeação em terminal (011+044), baldeação a pé (011+055) e alimentadora + terminal (032+011). `test/features/catalog/qa_network_test.dart` garante que a rede gera cada cenário. Harness local `app/dev_catalog/main.dart` (gitignored): `flutter build web --profile -t dev_catalog/main.dart -o build/web_dev`.
+
+### Estados auditados (Web, navegador embutido, rede fictícia)
+| Estado | Claro | Escuro |
+|---|---|---|
+| Painel lateral desktop 1280×800 (direta, baldeação, tarifa, "Valor a confirmar", origem por toque livre, aviso de distância) | sim | sim |
+| Celular 390×844 (intermediário, recolhido, expandido, cartão de resultado) | sim | sim |
+| Tablet 768×1024 (painel lateral, baldeação) | — | sim |
+| Sem rota / localização bloqueada | — | sim |
+| Origem por localização com sucesso | só em teste de widget (o navegador embutido nega a permissão) | |
+
+Problemas corrigidos: opções de ordenação e pagamento empilhavam em várias linhas e empurravam os resultados para fora do painel intermediário (agora uma linha rolável); a dica de abertura ocupava 3 linhas com resultados na tela (some); "~0 m em linha reta" em viagens ponto a ponto (some); "1 paradas" (plural ICU); nota de linha reta só aparece quando há ponto livre.
+
+### Origem/destino por toque (regressão)
+`planejador: origem e destino por toque livre no mapa` (fora do modo de escolha o toque não faz nada; marcadores `from`/`to`; sem caminho a pé; inverter; limpar e escolher ponto de ônibus). Limite: o desempate entre toque num ponto da rede e toque livre usa um atraso de 80 ms no `TransitMap` e só é exercitável com o MapLibre real (não coberto por teste automatizado).
+
+### Pendente
+ZIP final de screenshots: não gerado (falta tablet claro, origem por localização com sucesso e a rede real).

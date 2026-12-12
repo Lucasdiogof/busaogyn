@@ -387,7 +387,7 @@
   "plannerBoard": "Board",
   "plannerTransfer": "Transfer",
   "plannerAlight": "Get off",
-  "plannerLeg": "{variant} · {direction} · {stops} stops · {km} km along the route",
+  "plannerLeg": "{variant} · {direction} · {stops, plural, =0{0 stops} =1{1 stop} other{{stops} stops}} · {km} km along the route",
   "plannerWalk": "on foot, ~{meters} m in a straight line",
   "plannerShowOnMap": "Show on map",
   "plannerOnMap": "On the map",
@@ -628,5 +628,6 @@
   },
   "plannerWalkFar": "Long straight-line distance: check access and crossings before leaving.",
   "fareNoteHalfNeedsTerminal": "Half-fare feeder line: the extra R$ 2.15 is paid at the terminal, and this transfer is not at a terminal.",
-  "plannerMapPoint": "Point chosen on the map"
+  "plannerMapPoint": "Point chosen on the map",
+  "plannerRideOnly": "{km} km by bus"
 }

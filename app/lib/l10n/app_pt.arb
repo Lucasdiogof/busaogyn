@@ -1323,7 +1323,7 @@
   "plannerBoard": "Embarque",
   "plannerTransfer": "Baldeação",
   "plannerAlight": "Desembarque",
-  "plannerLeg": "{variant} · {direction} · {stops} paradas · {km} km pelo trajeto",
+  "plannerLeg": "{variant} · {direction} · {stops, plural, =0{0 paradas} =1{1 parada} other{{stops} paradas}} · {km} km pelo trajeto",
   "@plannerLeg": {
     "placeholders": {
       "direction": {
@@ -1655,5 +1655,13 @@
   "fareNoteHalfNeedsTerminal": "Alimentadora de Meia Tarifa: o complemento de R$ 2,15 é pago no terminal, e esta troca não é em terminal.",
   "@fareNoteHalfNeedsTerminal": {},
   "plannerMapPoint": "Ponto escolhido no mapa",
-  "@plannerMapPoint": {}
+  "@plannerMapPoint": {},
+  "plannerRideOnly": "{km} km de ônibus",
+  "@plannerRideOnly": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  }
 }

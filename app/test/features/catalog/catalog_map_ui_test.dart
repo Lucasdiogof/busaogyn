@@ -17,6 +17,7 @@ import 'package:busaogyn/src/features/transit/presentation/cubit/stop_arrivals_c
 import 'package:busaogyn/src/features/transit/presentation/widgets/home_chrome.dart';
 import 'package:busaogyn/src/features/transit/presentation/widgets/search_header.dart';
 import 'package:busaogyn/src/features/transit/presentation/widgets/tracked_vehicle_map.dart';
+import '../../support/qa_network.dart';
 import '../../support/tooltip_finder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -25,6 +26,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'catalog_fixture.dart';
+import 'planner_fixture.dart' show syntheticLatLon;
 
 final _now = DateTime(2026, 10, 27, 17);
 
@@ -677,6 +679,65 @@ void main() {
     expect(find.byKey(const ValueKey('planner-origin-point')), findsNothing);
     // A busca por ponto continua disponível.
     expect(find.byKey(const ValueKey('planner-input-origin')), findsOneWidget);
+  });
+
+  testWidgets('planejador: origem e destino por toque livre no mapa', (
+    tester,
+  ) async {
+    await _pump(tester, _Repository(routeName: null), catalog: qaCatalog());
+    await _tapKey(tester, 'dock-plan');
+    GeoPosition near(String letter, double dLat) => GeoPosition(
+      latitude: syntheticLatLon(letter).$1 + dLat,
+      longitude: syntheticLatLon(letter).$2,
+    );
+
+    // Fora do modo "escolher no mapa", o toque livre não faz nada.
+    _map(tester).onMapPoint!(near('A', 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('planner-origin-point')), findsNothing);
+
+    await _tapKey(tester, 'planner-pick-origin');
+    _map(tester).onMapPoint!(near('A', 0.0003)); // ~33 m de A
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('planner-origin-point')), findsOneWidget);
+    expect(find.text('Ponto escolhido no mapa'), findsOneWidget);
+    // Só uma coordenada: o marcador "from" aparece e não há caminho a pé.
+    var plan = _features(_map(tester).network!.plan);
+    expect([for (final f in plan) f['properties']['kind']], ['from']);
+
+    await _tapKey(tester, 'planner-pick-destination');
+    _map(tester).onMapPoint!(near('E', -0.0003));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('planner-destination-point')),
+      findsOneWidget,
+    );
+    await _tapKey(tester, 'planner-search');
+    expect(find.byKey(const ValueKey('planner-option-0')), findsOneWidget);
+    expect(find.textContaining('R\$ 4,30'), findsWidgets);
+    expect(find.textContaining('em linha reta'), findsWidgets);
+    // Com resultados, a dica de abertura sai para dar espaço ao painel.
+    expect(find.textContaining('Funciona sem internet'), findsNothing);
+    plan = _features(_map(tester).network!.plan);
+    final kinds = [for (final f in plan) f['properties']['kind']];
+    expect(kinds, containsAll(['from', 'to', 'leg1']));
+    expect(kinds, isNot(contains('walk')));
+
+    // Inverter troca as coordenadas e limpa o resultado.
+    await _tapKey(tester, 'planner-swap');
+    expect(find.byKey(const ValueKey('planner-origin-point')), findsOneWidget);
+    expect(find.byKey(const ValueKey('planner-option-0')), findsNothing);
+
+    // Limpar a coordenada e escolher um ponto de ônibus volta ao modo normal.
+    await _tapKey(tester, 'planner-clear-origin');
+    await _tapKey(tester, 'planner-pick-origin');
+    _map(tester).onStopTap!(qaStop('B'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(ValueKey('planner-origin-${qaStop('B')}')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('planner-origin-point')), findsNothing);
   });
 
   testWidgets('planejador: origem pela busca, destino no mapa, baldeação', (

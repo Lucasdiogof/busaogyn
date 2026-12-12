@@ -1522,7 +1522,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String plannerLeg(String direction, String km, int stops, String variant) {
-    return '$variant · $direction · $stops stops · $km km along the route';
+    String _temp0 = intl.Intl.pluralLogic(
+      stops,
+      locale: localeName,
+      other: '$stops stops',
+      one: '1 stop',
+      zero: '0 stops',
+    );
+    return '$variant · $direction · $_temp0 · $km km along the route';
   }
 
   @override
@@ -1972,4 +1979,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerMapPoint => 'Point chosen on the map';
+
+  @override
+  String plannerRideOnly(String km) {
+    return '$km km by bus';
+  }
 }

@@ -394,11 +394,14 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
             // de tela juntava o aviso e o cartão da origem ao nome do campo
             // Destino. O TextField fica de fora: envolvê-lo quebra a edição no
             // Web.
-            Semantics(
-              container: true,
-              child: FootNote(child: Text(l10n.plannerIntro)),
-            ),
-            const SizedBox(height: Space.sm),
+            // Com resultados na tela o aviso só ocupa o painel intermediário.
+            if (_c.plan == null && _c.pointPlan == null) ...[
+              Semantics(
+                container: true,
+                child: FootNote(child: Text(l10n.plannerIntro)),
+              ),
+              const SizedBox(height: Space.sm),
+            ],
             _field(context, PlannerField.origin),
             Align(
               alignment: Alignment.centerRight,
@@ -807,7 +810,10 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
             ),
           ),
         ),
-      FootNote(child: Text(l10n.plannerWalkNote)),
+      if (_c.hasOrigin && _c.originPoint != null ||
+          _c.destinationPoint != null ||
+          (_c.pointPlan?.options.any((o) => o.walkM > 0) ?? false))
+        FootNote(child: Text(l10n.plannerWalkNote)),
       FootNote(child: Text(l10n.fareReference(fareDate))),
       if (plan.truncated) FootNote(child: Text(l10n.plannerTruncated)),
       FootNote(child: Text(l10n.plannerNoTimes)),
@@ -1035,7 +1041,9 @@ class _OptionCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: Space.xxs),
                   child: Text(
-                    l10n.plannerSummary(_km(context, p.rideM), p.walkM),
+                    p.walkM == 0
+                        ? l10n.plannerRideOnly(_km(context, p.rideM))
+                        : l10n.plannerSummary(_km(context, p.rideM), p.walkM),
                     style: TextStyle(fontSize: 12.5, color: tokens.softText),
                   ),
                 ),
@@ -1368,18 +1376,24 @@ class _ChoiceRow<T> extends StatelessWidget {
       children: [
         Text(title, style: TextStyle(fontSize: 12, color: tokens.mutedText)),
         const SizedBox(height: Space.xxs),
-        Wrap(
-          spacing: Space.xs,
-          runSpacing: Space.xxs,
-          children: [
-            for (final v in values)
-              ChoiceChip(
-                key: ValueKey('$keyPrefix-${(v as Enum).name}'),
-                label: Text(label(v)),
-                selected: v == selected,
-                onSelected: (_) => onSelected(v),
-              ),
-          ],
+        // Uma linha rolável: várias linhas de opções empurrariam os
+        // resultados para fora do painel intermediário.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final v in values)
+                Padding(
+                  padding: const EdgeInsets.only(right: Space.xs),
+                  child: ChoiceChip(
+                    key: ValueKey('$keyPrefix-${(v as Enum).name}'),
+                    label: Text(label(v)),
+                    selected: v == selected,
+                    onSelected: (_) => onSelected(v),
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
     );

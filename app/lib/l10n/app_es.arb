@@ -387,7 +387,7 @@
   "plannerBoard": "Embarque",
   "plannerTransfer": "Transbordo",
   "plannerAlight": "Bajada",
-  "plannerLeg": "{variant} · {direction} · {stops} paradas · {km} km por el trayecto",
+  "plannerLeg": "{variant} · {direction} · {stops, plural, =0{0 paradas} =1{1 parada} other{{stops} paradas}} · {km} km por el trayecto",
   "plannerWalk": "a pie, ~{meters} m en línea recta",
   "plannerShowOnMap": "Ver en el mapa",
   "plannerOnMap": "En el mapa",
@@ -628,5 +628,6 @@
   },
   "plannerWalkFar": "Distancia grande en línea recta: revisa el acceso y los cruces antes de salir.",
   "fareNoteHalfNeedsTerminal": "Alimentadora de media tarifa: el complemento de R$ 2,15 se paga en la terminal, y este transbordo no es en terminal.",
-  "plannerMapPoint": "Punto elegido en el mapa"
+  "plannerMapPoint": "Punto elegido en el mapa",
+  "plannerRideOnly": "{km} km en autobús"
 }
