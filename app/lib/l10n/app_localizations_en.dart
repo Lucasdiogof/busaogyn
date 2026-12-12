@@ -1613,6 +1613,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetHandleHint => 'Tap to expand or collapse';
 
   @override
+  String get plannerEditSearch => 'Edit search';
+
+  @override
   String get plannerClear => 'Clear';
 
   @override

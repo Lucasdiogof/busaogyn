@@ -1618,6 +1618,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetHandleHint => 'Toque para expandir o recoger';
 
   @override
+  String get plannerEditSearch => 'Cambiar búsqueda';
+
+  @override
   String get plannerClear => 'Limpiar';
 
   @override

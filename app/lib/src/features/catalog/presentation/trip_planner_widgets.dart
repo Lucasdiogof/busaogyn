@@ -249,6 +249,7 @@ class TripPlannerController extends ChangeNotifier {
     _applyOrder();
     selected = shown.isEmpty ? null : 0;
     selectionByUser = false;
+    searchSerial++;
     notifyListeners();
   }
 
@@ -294,6 +295,10 @@ class TripPlannerController extends ChangeNotifier {
   /// Conta os toques em "Ver no mapa": tocar de novo na alternativa já
   /// mostrada reenquadra (o passageiro pode ter movido o mapa).
   int selectionSerial = 0;
+
+  /// Conta as buscas feitas (a tela usa para recolher o formulário e mostrar
+  /// as alternativas).
+  int searchSerial = 0;
 
   void select(int index) {
     selected = index;
@@ -343,6 +348,10 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
 
   TripPlannerController get _c => widget.controller;
 
+  /// Depois da busca o formulário vira um resumo; `true` = campos de volta.
+  bool _editing = false;
+  int _seenSearch = 0;
+
   @override
   void dispose() {
     for (final q in _queries.values) {
@@ -357,74 +366,191 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
       listenable: _c,
       builder: (context, _) {
         final plan = _c.plan;
+        if (_seenSearch != _c.searchSerial) {
+          _seenSearch = _c.searchSerial;
+          _editing = false;
+        }
+        final summary = plan != null && !_editing;
         return Column(
           key: const ValueKey('trip-planner'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // O título fica no cabeçalho da tela; aqui só salvar e limpar.
-            if (_c.hasOrigin || _c.hasDestination)
-              // Wrap: com fonte grande os botões descem em vez de transbordar.
-              Wrap(
-                alignment: _c.canSave && widget.onToggleSave != null
-                    ? WrapAlignment.spaceBetween
-                    : WrapAlignment.end,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (_c.canSave && widget.onToggleSave != null)
-                    TextButton.icon(
-                      key: const ValueKey('planner-save'),
-                      onPressed: widget.onToggleSave,
-                      icon: Icon(
-                        widget.saved
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_add_outlined,
+            if (summary)
+              _summaryCard(context)
+            else ...[
+              // O título fica no cabeçalho da tela; aqui só salvar e limpar.
+              if (_c.hasOrigin || _c.hasDestination)
+                // Wrap: com fonte grande os botões descem em vez de transbordar.
+                Wrap(
+                  alignment: _c.canSave && widget.onToggleSave != null
+                      ? WrapAlignment.spaceBetween
+                      : WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (_c.canSave && widget.onToggleSave != null)
+                      TextButton.icon(
+                        key: const ValueKey('planner-save'),
+                        onPressed: widget.onToggleSave,
+                        icon: Icon(
+                          widget.saved
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_add_outlined,
+                        ),
+                        label: Text(
+                          widget.saved ? l10n.tripSaved : l10n.tripSave,
+                        ),
                       ),
-                      label: Text(
-                        widget.saved ? l10n.tripSaved : l10n.tripSave,
-                      ),
+                    TextButton(
+                      key: const ValueKey('planner-clear'),
+                      onPressed: _c.clear,
+                      child: Text(l10n.plannerClear),
                     ),
-                  TextButton(
-                    key: const ValueKey('planner-clear'),
-                    onPressed: _c.clear,
-                    child: Text(l10n.plannerClear),
-                  ),
-                ],
+                  ],
+                ),
+              // Contêiner próprio (e o do cartão em `_field`): sem eles, o leitor
+              // de tela juntava o aviso e o cartão da origem ao nome do campo
+              // Destino. O TextField fica de fora: envolvê-lo quebra a edição no
+              // Web.
+              // Com resultados na tela o aviso só ocupa o painel intermediário.
+              if (_c.plan == null && _c.pointPlan == null) ...[
+                Semantics(
+                  container: true,
+                  child: FootNote(child: Text(l10n.plannerIntro)),
+                ),
+                const SizedBox(height: Space.sm),
+              ],
+              _field(context, PlannerField.origin),
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  key: const ValueKey('planner-swap'),
+                  tooltip: l10n.plannerSwap,
+                  onPressed: !_c.hasOrigin && !_c.hasDestination
+                      ? null
+                      : _c.swap,
+                  icon: const Icon(Icons.swap_vert_rounded),
+                ),
               ),
-            // Contêiner próprio (e o do cartão em `_field`): sem eles, o leitor
-            // de tela juntava o aviso e o cartão da origem ao nome do campo
-            // Destino. O TextField fica de fora: envolvê-lo quebra a edição no
-            // Web.
-            // Com resultados na tela o aviso só ocupa o painel intermediário.
-            if (_c.plan == null && _c.pointPlan == null) ...[
-              Semantics(
-                container: true,
-                child: FootNote(child: Text(l10n.plannerIntro)),
-              ),
+              _field(context, PlannerField.destination),
               const SizedBox(height: Space.sm),
-            ],
-            _field(context, PlannerField.origin),
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                key: const ValueKey('planner-swap'),
-                tooltip: l10n.plannerSwap,
-                onPressed: !_c.hasOrigin && !_c.hasDestination ? null : _c.swap,
-                icon: const Icon(Icons.swap_vert_rounded),
+              FilledButton.icon(
+                key: const ValueKey('planner-search'),
+                onPressed: _c.canSearch ? _c.search : null,
+                icon: const Icon(Icons.search_rounded),
+                label: Text(l10n.plannerSearch),
               ),
-            ),
-            _field(context, PlannerField.destination),
-            const SizedBox(height: Space.sm),
-            FilledButton.icon(
-              key: const ValueKey('planner-search'),
-              onPressed: _c.canSearch ? _c.search : null,
-              icon: const Icon(Icons.search_rounded),
-              label: Text(l10n.plannerSearch),
-            ),
+            ],
             const SizedBox(height: Space.sm),
             if (plan != null) ..._results(context, plan),
           ],
         );
       },
+    );
+  }
+
+  String _endText(PlannerField field) {
+    final origin = field == PlannerField.origin;
+    final point = origin ? _c.originPoint : _c.destinationPoint;
+    if (point != null) {
+      return origin && _c.originIsMyLocation
+          ? l10n.plannerMyLocation
+          : l10n.plannerMapPoint;
+    }
+    final id = origin ? _c.origin : _c.destination;
+    final stop = id == null ? null : _c.catalog.stop(id);
+    return stop?.address ?? (id == null ? '' : stopCode(stop, id));
+  }
+
+  /// Origem e destino da busca em duas linhas, com a volta aos campos: deixa
+  /// as alternativas à vista no painel intermediário do celular.
+  Widget _summaryCard(BuildContext context) {
+    final tokens = context.tokens;
+    Widget line(IconData icon, String label, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: tokens.accentText),
+          const SizedBox(width: Space.xs),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '$label: ',
+                    style: TextStyle(color: tokens.mutedText),
+                  ),
+                  TextSpan(
+                    text: value,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: tokens.strongText,
+                    ),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13.5),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Semantics(
+      container: true,
+      child: Container(
+        key: const ValueKey('planner-summary'),
+        padding: const EdgeInsets.fromLTRB(Space.sm, Space.xs, Space.xxs, 0),
+        decoration: BoxDecoration(
+          color: tokens.card,
+          borderRadius: BorderRadius.circular(Radii.field),
+          border: Border.all(color: tokens.hairline),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            line(
+              Icons.trip_origin_rounded,
+              l10n.plannerOrigin,
+              _endText(PlannerField.origin),
+            ),
+            line(
+              Icons.place_rounded,
+              l10n.plannerDestination,
+              _endText(PlannerField.destination),
+            ),
+            Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                IconButton(
+                  key: const ValueKey('planner-swap'),
+                  tooltip: l10n.plannerSwap,
+                  onPressed: _c.swap,
+                  icon: const Icon(Icons.swap_vert_rounded),
+                ),
+                if (_c.canSave && widget.onToggleSave != null)
+                  IconButton(
+                    key: const ValueKey('planner-save'),
+                    tooltip: widget.saved ? l10n.tripSaved : l10n.tripSave,
+                    onPressed: widget.onToggleSave,
+                    icon: Icon(
+                      widget.saved
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_add_outlined,
+                    ),
+                  ),
+                TextButton.icon(
+                  key: const ValueKey('planner-edit'),
+                  onPressed: () => setState(() => _editing = true),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: Text(l10n.plannerEditSearch),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -746,9 +872,14 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
       Localizations.localeOf(context).toString(),
     ).format(goianiaFareRules.checkedOn);
     return [
-      SectionLabel(
-        icon: Icons.format_list_bulleted_rounded,
-        label: l10n.plannerResultsTitle(plan.options.length),
+      // Região viva: o leitor de tela anuncia quantas alternativas a busca
+      // achou, sem mover o foco.
+      Semantics(
+        liveRegion: true,
+        child: SectionLabel(
+          icon: Icons.format_list_bulleted_rounded,
+          label: l10n.plannerResultsTitle(plan.options.length),
+        ),
       ),
       const SizedBox(height: Space.xs),
       if (plan.options.length > 1) ...[
@@ -892,36 +1023,42 @@ class _OptionCard extends StatelessWidget {
       };
       return InkWell(
         onTap: () => onOpenStop(stopId),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(shown, size: 18, color: tokens.accentText),
-              const SizedBox(width: Space.xs),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '$label: ',
-                        style: TextStyle(color: tokens.mutedText),
-                      ),
-                      TextSpan(
-                        text: stop?.address ?? l10n.catalogStation,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: tokens.strongText,
+        child: ConstrainedBox(
+          // Alvo de toque mínimo (Android/TalkBack): a linha era mais baixa.
+          constraints: const BoxConstraints(
+            minHeight: kMinInteractiveDimension,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(shown, size: 18, color: tokens.accentText),
+                const SizedBox(width: Space.xs),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '$label: ',
+                          style: TextStyle(color: tokens.mutedText),
                         ),
-                      ),
-                      TextSpan(text: ' · ${stopCode(stop, stopId)}'),
-                      if (extra != null) TextSpan(text: ' · $extra'),
-                    ],
+                        TextSpan(
+                          text: stop?.address ?? l10n.catalogStation,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: tokens.strongText,
+                          ),
+                        ),
+                        TextSpan(text: ' · ${stopCode(stop, stopId)}'),
+                        if (extra != null) TextSpan(text: ' · $extra'),
+                      ],
+                    ),
+                    style: TextStyle(fontSize: 13, color: tokens.softText),
                   ),
-                  style: TextStyle(fontSize: 13, color: tokens.softText),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );

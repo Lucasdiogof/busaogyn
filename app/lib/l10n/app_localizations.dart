@@ -2569,6 +2569,12 @@ abstract class AppLocalizations {
   /// **'Toque para expandir ou recolher'**
   String get sheetHandleHint;
 
+  /// No description provided for @plannerEditSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar pesquisa'**
+  String get plannerEditSearch;
+
   /// No description provided for @plannerClear.
   ///
   /// In pt, this message translates to:

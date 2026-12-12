@@ -410,6 +410,7 @@
   "sheetShowMap": "Ver mapa",
   "sheetShowPanel": "Mostrar panel",
   "sheetHandleHint": "Toque para expandir o recoger",
+  "plannerEditSearch": "Cambiar búsqueda",
   "plannerClear": "Limpiar",
   "plannerHeaderSubtitle": "De parada a parada · funciona offline",
   "sheetSummaryStops": "Paradas y llegadas",

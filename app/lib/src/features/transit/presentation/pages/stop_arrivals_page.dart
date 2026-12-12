@@ -135,6 +135,10 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
   static const _sheetMid = 0.56;
   static const _sheetMax = 1.0;
 
+  /// Alternativas do planejador: o painel sobe além do intermediário para o
+  /// primeiro resultado ficar à vista; o mapa segue visível numa faixa.
+  static const _sheetResults = 0.8;
+
   /// Recolhido: só a alça e a linha de resumo do painel.
   static const _sheetMinPixels = _SheetTop.height + Space.xxs;
 
@@ -273,6 +277,15 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
     if (newPoint != null && option == null) {
       _focus = MapFocus.point(++_focusSerial, newPoint);
     }
+    // Busca concluída com alternativas: o painel sobe para mostrá-las (no
+    // celular; "Ver mapa" ou a alça recolhem para explorar o mapa).
+    if (planner.searchSerial != _searchSerial) {
+      _searchSerial = planner.searchSerial;
+      if (planner.shown.isNotEmpty &&
+          _sheetExtent.value < _sheetResults - 0.01) {
+        _animateSheet(_sheetResults);
+      }
+    }
     final reframe = planner.selectionSerial != _planSelectionSerial;
     _planSelectionSerial = planner.selectionSerial;
     setState(() {
@@ -288,6 +301,8 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
               // Escolha do passageiro: prioriza o mapa. A 1ª alternativa,
               // escolhida pela busca, não esconde a lista.
               collapse: collapse,
+              size: _sheetResults,
+              raise: true,
             ),
           );
         }
@@ -352,9 +367,14 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
     GeoBounds bounds, {
     required bool Function() stillWanted,
     bool collapse = false,
+    double size = _sheetMid,
+    bool raise = false,
   }) async {
-    final target = collapse ? _sheetMinSize : _sheetMid;
-    if (_sheetExtent.value > target + 0.01) {
+    final target = collapse ? _sheetMinSize : size;
+    final delta = _sheetExtent.value - target;
+    // `raise`: o painel também sobe até o tamanho pedido antes de enquadrar
+    // (senão o trajeto ficaria atrás dele).
+    if (delta > 0.01 || (raise && delta < -0.01)) {
       _animateSheet(target);
       // Sem await: se o conteúdo do painel troca no meio, a animação é
       // cancelada e o futuro dela nunca completa (o enquadramento ficaria
@@ -705,6 +725,9 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
       _tabBeforeSettings = _tab;
     }
     if (tab != HomeTab.stop) FocusScope.of(context).unfocus();
+    // Planejar abre o painel por inteiro após a busca; as outras abas voltam
+    // ao tamanho normal (o painel cheio cobriria faixas como o acompanhamento).
+    if (_tab == HomeTab.plan && tab != HomeTab.plan) _animateSheet(_sheetMid);
     if (_tab != tab) setState(() => _tab = tab);
     // A viagem planejada só fica no mapa com Planejar aberto; origem,
     // destino e resultados continuam guardados.
@@ -721,6 +744,9 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
 
   /// Rolagem da lista do painel (a alça e o resumo ficam no topo dela).
   ScrollController? _sheetScroll;
+
+  /// Última busca do planejador já tratada.
+  int _searchSerial = 0;
 
   /// Último "Ver no mapa" já enquadrado.
   int _planSelectionSerial = 0;

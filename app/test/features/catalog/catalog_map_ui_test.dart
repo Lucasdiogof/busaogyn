@@ -803,7 +803,8 @@ void main() {
       findsOneWidget,
     );
 
-    // Mesmo ponto.
+    // Mesmo ponto: depois da busca os campos voltam por "Alterar pesquisa".
+    await _tapKey(tester, 'planner-edit');
     await _tapKey(tester, 'planner-clear-destination');
     await _tapKey(tester, 'planner-pick-destination');
     _map(tester).onStopTap!('1201');
@@ -821,6 +822,36 @@ void main() {
     expect(_features(_map(tester).network!.plan), isEmpty);
     expect(_features(_map(tester).network!.stops), hasLength(4));
     expect(_CountingMap.created, 1);
+  });
+
+  testWidgets('planejador: após a busca o resumo libera espaço e Alterar volta '
+      'aos campos', (tester) async {
+    await _pump(tester, _Repository(routeName: null));
+    await _tapKey(tester, 'dock-plan');
+    await _tapKey(tester, 'planner-pick-origin');
+    _map(tester).onStopTap!('1202');
+    await _settle(tester);
+    await _tapKey(tester, 'planner-pick-destination');
+    _map(tester).onStopTap!('1201');
+    await _settle(tester);
+    await _tapKey(tester, 'planner-search');
+    await _settle(tester);
+
+    expect(find.byKey(const ValueKey('planner-summary')), findsOneWidget);
+    expect(find.byKey(const ValueKey('planner-search')), findsNothing);
+    // A primeira alternativa já está dentro da tela, sem rolar.
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    final card = tester.getRect(find.byKey(const ValueKey('planner-option-0')));
+    expect(card.top, lessThan(screen.height * 0.75));
+
+    await _tapKey(tester, 'planner-edit');
+    expect(find.byKey(const ValueKey('planner-summary')), findsNothing);
+    expect(find.byKey(const ValueKey('planner-search')), findsOneWidget);
+    expect(find.byKey(const ValueKey('planner-origin-1202')), findsOneWidget);
+    // Nova busca recolhe os campos de novo.
+    await _tapKey(tester, 'planner-search');
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('planner-summary')), findsOneWidget);
   });
 
   testWidgets('planejador funciona offline e não mexe no tracking', (
@@ -1527,6 +1558,12 @@ void _accessibilityTests() {
         await _settle(tester);
         await _tapKey(tester, 'planner-search');
         await check(tester, 'Planejar');
+        // Regressão: com o cartão inteiro à vista (linhas de ponto e "No
+        // mapa" incluídos) os alvos de toque ficam em ≥ 48 dp e todo botão
+        // tem ação de toque.
+        await tester.ensureVisible(find.byKey(const ValueKey('planner-share')));
+        await _settle(tester);
+        await check(tester, 'Planejar, alternativa inteira');
 
         await tester.tap(_dock('Salvos'));
         await _settle(tester);

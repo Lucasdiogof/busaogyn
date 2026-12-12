@@ -1616,6 +1616,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetHandleHint => 'Toque para expandir ou recolher';
 
   @override
+  String get plannerEditSearch => 'Alterar pesquisa';
+
+  @override
   String get plannerClear => 'Limpar';
 
   @override

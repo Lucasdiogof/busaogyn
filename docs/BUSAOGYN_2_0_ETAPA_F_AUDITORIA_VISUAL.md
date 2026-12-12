@@ -1,10 +1,30 @@
-# BusãoGyn 2.0 — Etapa F: auditoria visual final e capturas completas
+# BusãoGyn 2.0 — Etapa F: auditoria visual (duas rodadas)
+
+Este documento reúne **duas auditorias distintas**, feitas em computadores e branches diferentes. As contagens, os caminhos e as plataformas **não se misturam**.
+
+| | Rodada A | Rodada B |
+| --- | --- | --- |
+| Data | 28/10/2026 | 12/12/2026 |
+| Computador | Mac | Windows |
+| Branch | `feat/ux-redesign` (base `7eb1a4c`) | `feat/onboarding-planner` (de `173a228` em diante) |
+| Plataformas | Web real (Chromium), **simulador iOS** (iPhone 17), emulador Android só na Etapa E | **Emulador Android** (app nativo) e **site público** no Chrome. **Sem iOS** |
+| Dados | API real + **catálogo local da CMTC (restrito)** + simulações identificadas | API real (site público) + **rede fictícia de QA**. **Sem dados da CMTC** |
+| Capturas | 342 | 321 (ver a Rodada B) |
+| Onde ficam | `artifacts/` do Mac (fora do Git, nunca no GitHub) | `C:\Users\lucas\BusaoGyn_QA\` do Windows (fora do repositório) |
+
+As capturas da Rodada A que mostram o catálogo da CMTC existem só no Mac e **não foram publicadas**. A Rodada B não as contém.
+
+---
+
+# Rodada A — Mac, 28/10/2026 (`feat/ux-redesign`, 342 capturas, inclui iOS)
+
+Os caminhos desta rodada (`artifacts/...`) são do Mac.
 
 - **Data:** 28/10/2026 · **Branch:** `feat/ux-redesign` (base `7eb1a4c`)
 - **Escopo:** inventário de telas, capturas reais em 5 tamanhos e 2 temas, correção dos defeitos visuais comprovados, galeria e ZIP. Sem merge, sem deploy, sem envio às lojas.
 - **Capturas:** todas reais, tiradas do app rodando. Nenhuma imagem foi gerada ou retocada. As que mostram o catálogo da CMTC ficam **só na máquina local** (`artifacts/`, fora do Git).
 
-## 1. Onde estão os arquivos
+## A.1. Onde estão os arquivos
 
 | Item | Caminho (máquina local) |
 | --- | --- |
@@ -16,7 +36,7 @@
 
 `artifacts/` está no `.gitignore`: nada disso vai ao GitHub público.
 
-## 2. Plataformas realmente usadas
+## A.2. Plataformas realmente usadas
 
 | Plataforma | O que é | Uso |
 | --- | --- | --- |
@@ -38,7 +58,7 @@ As capturas Web **não** são apresentadas como capturas de iOS. As de iOS estã
   - resposta lenta;
   - sem internet.
 
-## 3. Inventário das telas e estados
+## A.3. Inventário das telas e estados
 
 | Funcionalidade | Build | Capturada em |
 | --- | --- | --- |
@@ -67,7 +87,7 @@ As capturas Web **não** são apresentadas como capturas de iOS. As de iOS estã
 | Sem internet, falha 500 da API, código inexistente | Prod | Web |
 | Idiomas en/es | Prod | Web |
 
-## 4. Problemas encontrados e corrigidos
+## A.4. Problemas encontrados e corrigidos
 
 Cada correção tem teste de regressão. Os marcados com "mutação" foram conferidos assim: sem a correção, o teste falha.
 
@@ -88,7 +108,7 @@ Cada correção tem teste de regressão. Os marcados com "mutação" foram confe
 - O rótulo flutuante "Origem" fica muito perto da borda superior do painel quando o campo sobe com o teclado (iOS). É detalhe, ainda legível.
 - `AlertDialog` (privacidade, limpar histórico) usa o estilo Material também no iOS. É aceito pela App Store e consistente entre plataformas.
 
-## 5. Auditoria especial do acompanhamento (linha 016)
+## A.5. Auditoria especial do acompanhamento (linha 016)
 
 - **Veículo citado no pedido:** não estava em circulação durante a etapa (consultas aos pontos 77 e 6012 da 016).
 - **Caso real equivalente:** outro ônibus em circulação na 016, com destino "ST AEROPORTO", o mesmo trecho do meio da denominação que causava o problema. Ele foi acompanhado no app nativo de desenvolvimento, no simulador iOS, com a API real e o catálogo local:
@@ -103,7 +123,7 @@ Cada correção tem teste de regressão. Os marcados com "mutação" foram confe
   - o traçado acompanha as ruas nos dois zooms, e as setas e o tracejado continuam legíveis no tema escuro.
 - **Ambiguidade:** as regras não foram relaxadas. Com ida e volta igualmente coerentes, o app não desenha nada.
 
-## 6. Auditoria de consistência
+## A.6. Auditoria de consistência
 
 | Item | Resultado |
 | --- | --- |
@@ -118,7 +138,7 @@ Cada correção tem teste de regressão. Os marcados com "mutação" foram confe
 | Estados vazios | Explicam o próximo passo (Salvos, busca, Perto de mim sem permissão) |
 | Feedback de botões | Favoritar, compartilhar, copiar link: aviso na tela |
 
-## 7. Testes e builds
+## A.7. Testes e builds
 
 **Capturas:** 342 PNG.
 
@@ -148,7 +168,7 @@ Cada correção tem teste de regressão. Os marcados com "mutação" foram confe
 - Web de desenvolvimento acusado pelo verificador, como controle positivo;
 - APK só com permissões de rede.
 
-## 8. Limitações
+## A.8. Limitações
 
 - **Web e iOS:**
   - automatizado no Chromium: o navegador perde as primeiras teclas no campo do planejador (o Flutter Web liga o campo de edição depois do foco);
@@ -160,7 +180,7 @@ Cada correção tem teste de regressão. Os marcados com "mutação" foram confe
 - **Tablet nativo:** o iPad foi validado na Etapa E. Nesta etapa os tamanhos de tablet são do Web.
 - **Pré-visualizações das lojas:** as capturas para a App Store precisam ser refeitas no tamanho exigido (iPhone 6.9" e iPad 13") a partir do build iOS, e só da **versão pública** (sem catálogo).
 
-## 9. Pendências antes da publicação
+## A.9. Pendências antes da publicação
 
 1. Autorizar o merge na `main`, o deploy do Web e o deploy do Worker (lote do ADR-0006).
 2. Capturas de loja da versão pública (sem catálogo) nos tamanhos exigidos, a partir dos builds nativos.
@@ -169,13 +189,48 @@ Cada correção tem teste de regressão. Os marcados com "mutação" foram confe
 
 ---
 
-## 10. Fechamento da auditoria (12/12/2026, branch `feat/onboarding-planner`)
+# Rodada B — Windows, 12/12/2026 (`feat/onboarding-planner`, Android emulado + Web público, **sem iOS**)
 
-Rodada final com a rede fictícia de QA (`app/test/support/qa_network.dart`, via harness local `app/dev_catalog/main.dart`, gitignored) e GPS simulado do emulador. Nenhum dado da CMTC foi usado; nenhum PNG/ZIP entra no repositório. Pacote em `C:\Users\lucas\BusaoGyn_QA\` (fora do repo): `busaogyn_etapa_f_qa.zip`, `etapa-f\galeria.html`, `etapa-f\CONTACT_SHEET.png`, `etapa-f\png\`, `etapa-f\RELATORIO_QA.md`, manifesto JSON/CSV.
+Rede fictícia de QA (`app/test/support/qa_network.dart`, via harness local `app/dev_catalog/main.dart`, gitignored) e GPS simulado do emulador. Nenhum dado da CMTC; nenhum PNG ou ZIP entra no repositório.
 
-- **278 capturas**: 188 do app nativo Android (emulador API 37, dados FICTÍCIOS de QA) e 90 do site público (build antigo, sem planejador). Tamanhos 375×812, 390×844, 768×1024, 1024×1366, 1440×900; claro e escuro; pt completo, en em dois tamanhos, es só em Ajustes.
-- **Estados validados**: planejador vazio, viagem direta, baldeação em terminal, baldeação a pé, alimentadora, "Valor a confirmar com a RMTC", painéis recolhido/intermediário/expandido, traçado no mapa, origem por localização, localização longe da rede, permissão negada, origem por toque livre.
-- **Correção**: campos Origem/Destino do planejador sem padding horizontal (`trip_planner_widgets.dart`); texto do subtítulo do planejador em espanhol encurtado ("funciona offline") por truncar no cabeçalho.
-- **Não corrigido** (documentado): no celular, painel intermediário, as alternativas ficam abaixo da dobra após buscar; rolagem automática foi tentada e revertida por quebrar a diretriz de acessibilidade do teste (botão "No mapa" sem ação semântica dentro do cartão).
-- **Limitações reais**: sem simulador iOS/iPhone/iPad (host Windows) — nenhuma imagem iOS; tablet/desktop são o app Android com display emulado; ES/EN parciais porque o emulador ficou instável na recaptura; destino por toque livre só com teste de widget.
-- **Validação**: `dart format` 0 alterações, `flutter analyze` sem problemas, `flutter test` 683 passaram/3 ignorados; build web release limpo em `check-no-official-catalog.sh` e `check-bundle-secrets.sh`; controle positivo (arquivo canário) retorna 1.
+## B.1. Pacote (Windows, fora do repositório)
+
+Pasta `C:\Users\lucas\BusaoGyn_QA\`: `busaogyn_etapa_f_qa.zip`, `etapa-f\galeria.html`, `etapa-f\CONTACT_SHEET.png`, `etapa-f\png\`, `etapa-f\RELATORIO_QA.md`, `manifest.json`/`manifest.csv`.
+
+- **321 capturas**: 231 do app nativo Android (emulador API 37, dados fictícios) e 90 do site público (build antigo, sem planejador).
+- Tamanhos 375×812, 390×844, 768×1024, 1024×1366, 1440×900; claro e escuro.
+- Idiomas: pt completo; en e es em 390×844 (onboarding, planejador com resultados, tarifa, origem/destino, teclado, ajustes). Fonte ampliada a 130% em 375×812.
+
+## B.2. Primeira passada (commit `173a228`)
+
+Campos Origem/Destino sem padding horizontal (corrigido). Subtítulo do planejador em espanhol encurtado ("funciona offline"). Observado e **não** resolvido na época: no celular, com o painel intermediário, as alternativas ficavam abaixo da dobra depois de buscar. Uma rolagem automática foi tentada e revertida porque expôs um botão sem alvo de toque adequado.
+
+## B.3. Ajuste de usabilidade: resultados à vista
+
+**Problema:** após "Buscar viagens", o formulário (origem, destino, trocar, buscar) ocupava o painel intermediário e as alternativas ficavam fora da dobra.
+
+**Solução:**
+1. Depois da busca, o formulário vira um **resumo de duas linhas** (Origem/Destino) com três ações: inverter, salvar e **"Alterar pesquisa"**, que devolve os campos. Uma nova busca recolhe os campos de novo.
+2. No celular, uma busca com alternativas **sobe o painel para 80%** e enquadra a viagem na faixa de mapa que sobra. O primeiro cartão aparece sem rolar.
+3. A alça e o botão "Ver mapa" continuam recolhendo o painel (intermediário, recolhido, cheio). Sair da aba Planejar volta o painel ao intermediário.
+4. Sem rolagem forçada e sem mover o foco. O título "N alternativas" é uma região viva: o leitor de tela anuncia o resultado.
+5. Tablet e desktop (coluna lateral) só ganham o resumo.
+
+**Causa do problema de acessibilidade da tentativa anterior:** as linhas "Embarque/Baldeação/Desembarque" do cartão tinham ~24 dp de altura, abaixo dos 48 dp do alvo de toque Android. Enquanto o cartão ficava fora da área visível, o teste de diretrizes não o enxergava; a rolagem expôs o defeito. **Correção na origem:** altura mínima de 48 dp nessas linhas.
+
+**Testes de regressão:** o teste de diretrizes de acessibilidade ("telas principais", claro e escuro) agora também confere a alternativa **inteira** à vista; sem a correção ele falha (conferido por mutação). Novo teste: o resumo substitui o formulário, a 1ª alternativa fica dentro da tela e "Alterar pesquisa" restaura os campos.
+
+**Validação no emulador (Android):** árvore de acessibilidade do Android (UIAutomator) na tela de resultados: resumo anunciado como grupo, inverter, salvar e "Alterar pesquisa" com 48 dp, alça do painel anuncia "2 alternativas", cartão como um único alvo. Estados capturados: viagem direta, baldeação em terminal, baldeação a pé, alimentadora, "sem viagem" (sentido inverso), "Alterar pesquisa", teclado aberto, fonte a 130%, celular de 375 px, claro e escuro, painel recolhido.
+
+## B.4. Limitações da Rodada B
+
+- **Sem iOS/iPhone/iPad** (host Windows). Nenhuma imagem desta rodada é de iOS; a Rodada A tem as capturas iOS.
+- **TalkBack não foi exercitado com fala**: a validação foi pela árvore de acessibilidade do Android e pelos testes de semântica do Flutter. Falta teste com leitor de tela por uma pessoa.
+- Tablet e desktop são o app Android com a tela emulada, não hardware.
+- O mapa do emulador depende da rede: quando o estilo não carrega, o traçado some. As capturas finais foram conferidas pixel a pixel (rota presente) e repetidas até carregar.
+- Espanhol: só as telas listadas em B.1; as demais ficam com os testes e o `gen-l10n`. Textos longos do planejador só em es/pt.
+- Capturas "layout anterior" (painel com o formulário, antes do ajuste B.3) continuam no pacote, marcadas no manifesto.
+
+## B.5. Validação (código)
+
+`dart format` sem alterações; `flutter analyze` sem problemas; `flutter test` 684 passaram, 3 ignorados; build web release limpo em `check-no-official-catalog.sh` e `check-bundle-secrets.sh`; controle positivo (arquivo canário) retorna 1. CI do commit `173a228`: Flutter CI verde.
