@@ -967,6 +967,14 @@
   "catalogNoLinesListed": "Nenhuma linha associada a este ponto no cadastro.",
   "catalogSeeArrivals": "Ver chegadas",
   "catalogSourceNote": "Cadastro oficial CMTC · referência {reference} · disponível offline",
+  "catalogSourceNoteSynthetic": "Dados fictícios de QA · não é o cadastro oficial · referência {reference}",
+  "@catalogSourceNoteSynthetic": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
   "@catalogSourceNote": {
     "placeholders": {
       "reference": {
@@ -1381,7 +1389,7 @@
   "sheetHandleHint": "Toque para expandir ou recolher",
   "plannerEditSearch": "Alterar pesquisa",
   "plannerClear": "Limpar",
-  "plannerHeaderSubtitle": "De ponto a ponto · funciona sem internet",
+  "plannerHeaderSubtitle": "Ponto a ponto · funciona offline",
   "sheetSummaryStops": "Pontos e chegadas",
   "sheetSummaryStop": "Ponto {code} · {lines}",
   "@sheetSummaryStop": {

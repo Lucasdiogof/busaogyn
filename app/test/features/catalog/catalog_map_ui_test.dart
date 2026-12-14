@@ -824,35 +824,64 @@ void main() {
     expect(_CountingMap.created, 1);
   });
 
-  testWidgets('planejador: após a busca o resumo libera espaço e Alterar volta '
-      'aos campos', (tester) async {
-    await _pump(tester, _Repository(routeName: null));
-    await _tapKey(tester, 'dock-plan');
-    await _tapKey(tester, 'planner-pick-origin');
-    _map(tester).onStopTap!('1202');
-    await _settle(tester);
-    await _tapKey(tester, 'planner-pick-destination');
-    _map(tester).onStopTap!('1201');
-    await _settle(tester);
-    await _tapKey(tester, 'planner-search');
-    await _settle(tester);
+  for (final size in const [Size(375, 812), Size(390, 844)]) {
+    testWidgets(
+      'planejador: após a busca o resumo libera espaço e Alterar volta '
+      'aos campos (${size.width.toInt()}×${size.height.toInt()})',
+      (tester) async {
+        await _pump(tester, _Repository(routeName: null), size: size);
+        await _tapKey(tester, 'dock-plan');
+        await _tapKey(tester, 'planner-pick-origin');
+        _map(tester).onStopTap!('1202');
+        await _settle(tester);
+        await _tapKey(tester, 'planner-pick-destination');
+        _map(tester).onStopTap!('1201');
+        await _settle(tester);
+        await _tapKey(tester, 'planner-search');
+        await _settle(tester);
 
-    expect(find.byKey(const ValueKey('planner-summary')), findsOneWidget);
-    expect(find.byKey(const ValueKey('planner-search')), findsNothing);
-    // A primeira alternativa já está dentro da tela, sem rolar.
-    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
-    final card = tester.getRect(find.byKey(const ValueKey('planner-option-0')));
-    expect(card.top, lessThan(screen.height * 0.75));
+        expect(find.byKey(const ValueKey('planner-summary')), findsOneWidget);
+        expect(find.byKey(const ValueKey('planner-search')), findsNothing);
+        // A primeira alternativa já está dentro da tela, sem rolar.
+        final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+        final card = tester.getRect(
+          find.byKey(const ValueKey('planner-option-0')),
+        );
+        expect(card.top, lessThan(screen.height * 0.75));
+        // Linha, embarque, tarifa e a ação do 1º cartão ficam acima do dock.
+        final dockTop = screen.height - 96;
+        for (final part in ['planner-fare-', 'planner-show-']) {
+          final r = tester.getRect(
+            find
+                .byWidgetPredicate(
+                  (w) =>
+                      w.key is ValueKey &&
+                      '${(w.key as ValueKey).value}'.startsWith(part),
+                )
+                .first,
+          );
+          expect(r.bottom, lessThan(dockTop), reason: part);
+          // O painel subiu (80%+): a tarifa começa na metade de cima da tela.
+          if (part == 'planner-fare-') {
+            expect(r.top, lessThan(screen.height * 0.4));
+          }
+        }
+        expect(find.byKey(const ValueKey('planner-option-0')), findsOneWidget);
 
-    await _tapKey(tester, 'planner-edit');
-    expect(find.byKey(const ValueKey('planner-summary')), findsNothing);
-    expect(find.byKey(const ValueKey('planner-search')), findsOneWidget);
-    expect(find.byKey(const ValueKey('planner-origin-1202')), findsOneWidget);
-    // Nova busca recolhe os campos de novo.
-    await _tapKey(tester, 'planner-search');
-    await _settle(tester);
-    expect(find.byKey(const ValueKey('planner-summary')), findsOneWidget);
-  });
+        await _tapKey(tester, 'planner-edit');
+        expect(find.byKey(const ValueKey('planner-summary')), findsNothing);
+        expect(find.byKey(const ValueKey('planner-search')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('planner-origin-1202')),
+          findsOneWidget,
+        );
+        // Nova busca recolhe os campos de novo.
+        await _tapKey(tester, 'planner-search');
+        await _settle(tester);
+        expect(find.byKey(const ValueKey('planner-summary')), findsOneWidget);
+      },
+    );
+  }
 
   testWidgets('planejador funciona offline e não mexe no tracking', (
     tester,

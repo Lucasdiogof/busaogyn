@@ -267,6 +267,7 @@
   "catalogNoLinesListed": "No line linked to this stop in the registry.",
   "catalogSeeArrivals": "See arrivals",
   "catalogSourceNote": "Official CMTC registry · reference {reference} · available offline",
+  "catalogSourceNoteSynthetic": "Fictional QA data · not the official registry · reference {reference}",
   "catalogDevBadge": "Development data, not published",
   "catalogStation": "Station without address in the registry",
   "catalogStopTitle": "Stop {code}",

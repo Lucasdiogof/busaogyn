@@ -137,7 +137,7 @@ class _StopArrivalsPageState extends State<StopArrivalsPage>
 
   /// Alternativas do planejador: o painel sobe além do intermediário para o
   /// primeiro resultado ficar à vista; o mapa segue visível numa faixa.
-  static const _sheetResults = 0.8;
+  static const _sheetResults = 0.88;
 
   /// Recolhido: só a alça e a linha de resumo do painel.
   static const _sheetMinPixels = _SheetTop.height + Space.xxs;

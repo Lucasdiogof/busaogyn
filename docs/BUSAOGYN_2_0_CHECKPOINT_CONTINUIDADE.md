@@ -148,7 +148,8 @@ catálogo), nos tamanhos exigidos; nunca usar as capturas Web como iOS.
   `app/dev_catalog/`; web dev: `flutter build web --profile -t dev_catalog/main.dart`.
 
 ## Etapa F — Rodada B (Windows, 12/12/2026, `feat/onboarding-planner`)
-- Duas rodadas distintas em `BUSAOGYN_2_0_ETAPA_F_AUDITORIA_VISUAL.md` (A: Mac, 342 capturas, com iOS e CMTC local; B: Windows, 321 capturas, Android emulado + Web público, sem iOS, sem CMTC). Não misturar contagens nem caminhos.
+- Duas rodadas distintas em `BUSAOGYN_2_0_ETAPA_F_AUDITORIA_VISUAL.md` (A: Mac, 342 capturas, com iOS e CMTC local; B: Windows, 331 capturas, Android emulado + Web público, sem iOS, sem CMTC). Não misturar contagens nem caminhos.
 - Pacote B fora do repo: `C:\Users\lucas\BusaoGyn_QA\` (ZIP, galeria, contact sheet, PNGs, relatório).
 - Feito: padding dos campos; subtítulo ES; resumo compacto pós-busca + painel a 80% + "Alterar pesquisa"; alvo de toque 48 dp nas linhas do cartão (causa do erro de acessibilidade); teste de regressão.
 - Pendências: teste com leitor de tela por uma pessoa; capturas iOS só na Rodada A; ES parcial; sem merge/deploy.
+- Correções pós-auditoria do ZIP: painel 88%, tarifa/"No mapa" no topo do cartão, validador de imagens, ZIP com `/`, onboarding PT, rodapé do fixture `synthetic`.

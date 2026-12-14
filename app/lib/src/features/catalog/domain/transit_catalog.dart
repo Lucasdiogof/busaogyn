@@ -14,6 +14,7 @@ class CatalogVersion {
     required this.source,
     required this.licenseStatus,
     required this.restricted,
+    this.synthetic = false,
     this.generatedAt,
     this.linesReference,
     this.stopsReference,
@@ -35,6 +36,9 @@ class CatalogVersion {
 
   /// Só para desenvolvimento: não pode ir para build publicado.
   final bool restricted;
+
+  /// Rede fictícia de QA (nunca dado oficial): o rodapé deixa isso explícito.
+  final bool synthetic;
   final DateTime? generatedAt;
 
   /// Data de referência declarada pela fonte ('2026-09-01', '2026-10').

@@ -1706,6 +1706,12 @@ abstract class AppLocalizations {
   /// **'Cadastro oficial CMTC · referência {reference} · disponível offline'**
   String catalogSourceNote(String reference);
 
+  /// No description provided for @catalogSourceNoteSynthetic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados fictícios de QA · não é o cadastro oficial · referência {reference}'**
+  String catalogSourceNoteSynthetic(String reference);
+
   /// No description provided for @catalogDevBadge.
   ///
   /// In pt, this message translates to:
@@ -2584,7 +2590,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerHeaderSubtitle.
   ///
   /// In pt, this message translates to:
-  /// **'De ponto a ponto · funciona sem internet'**
+  /// **'Ponto a ponto · funciona offline'**
   String get plannerHeaderSubtitle;
 
   /// No description provided for @sheetSummaryStops.

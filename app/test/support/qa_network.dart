@@ -200,6 +200,7 @@ const _baseHeader = {
     'referenceDates': {'lines': '2026-12-12', 'stops': '2026-12-12'},
     'licenseStatus': 'pendente',
     'restricted': true,
+    'synthetic': true,
     'shapeToleranceM': 3.0,
     'timetablesDelivered': '2026-12-12',
   },

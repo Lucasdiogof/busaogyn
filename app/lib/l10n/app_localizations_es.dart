@@ -1027,6 +1027,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String catalogSourceNoteSynthetic(String reference) {
+    return 'Datos ficticios de QA · no es el registro oficial · referencia $reference';
+  }
+
+  @override
   String get catalogDevBadge => 'Datos de desarrollo, no publicados';
 
   @override

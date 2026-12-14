@@ -9,7 +9,7 @@ Este documento reúne **duas auditorias distintas**, feitas em computadores e br
 | Branch | `feat/ux-redesign` (base `7eb1a4c`) | `feat/onboarding-planner` (de `173a228` em diante) |
 | Plataformas | Web real (Chromium), **simulador iOS** (iPhone 17), emulador Android só na Etapa E | **Emulador Android** (app nativo) e **site público** no Chrome. **Sem iOS** |
 | Dados | API real + **catálogo local da CMTC (restrito)** + simulações identificadas | API real (site público) + **rede fictícia de QA**. **Sem dados da CMTC** |
-| Capturas | 342 | 321 (ver a Rodada B) |
+| Capturas | 342 | 331 (ver a Rodada B) |
 | Onde ficam | `artifacts/` do Mac (fora do Git, nunca no GitHub) | `C:\Users\lucas\BusaoGyn_QA\` do Windows (fora do repositório) |
 
 As capturas da Rodada A que mostram o catálogo da CMTC existem só no Mac e **não foram publicadas**. A Rodada B não as contém.
@@ -197,7 +197,7 @@ Rede fictícia de QA (`app/test/support/qa_network.dart`, via harness local `app
 
 Pasta `C:\Users\lucas\BusaoGyn_QA\`: `busaogyn_etapa_f_qa.zip`, `etapa-f\galeria.html`, `etapa-f\CONTACT_SHEET.png`, `etapa-f\png\`, `etapa-f\RELATORIO_QA.md`, `manifest.json`/`manifest.csv`.
 
-- **321 capturas**: 231 do app nativo Android (emulador API 37, dados fictícios) e 90 do site público (build antigo, sem planejador).
+- **331 capturas**: 241 do app nativo Android (emulador API 37, dados fictícios) e 90 do site público (build antigo, sem planejador). ZIP com caminhos `/` (portátil), validado por `zipfile`, `bsdtar` e pela galeria no Chrome.
 - Tamanhos 375×812, 390×844, 768×1024, 1024×1366, 1440×900; claro e escuro.
 - Idiomas: pt completo; en e es em 390×844 (onboarding, planejador com resultados, tarifa, origem/destino, teclado, ajustes). Fonte ampliada a 130% em 375×812.
 
@@ -222,6 +222,16 @@ Campos Origem/Destino sem padding horizontal (corrigido). Subtítulo do planejad
 
 **Validação no emulador (Android):** árvore de acessibilidade do Android (UIAutomator) na tela de resultados: resumo anunciado como grupo, inverter, salvar e "Alterar pesquisa" com 48 dp, alça do painel anuncia "2 alternativas", cartão como um único alvo. Estados capturados: viagem direta, baldeação em terminal, baldeação a pé, alimentadora, "sem viagem" (sentido inverso), "Alterar pesquisa", teclado aberto, fonte a 130%, celular de 375 px, claro e escuro, painel recolhido.
 
+## B.3b. Correções após a auditoria do ZIP (commit seguinte a `ab5c490`)
+
+1. **1ª alternativa cortada:** o painel realmente chegava a 80%, mas o conteúdo anterior ao cartão (resumo de 4 linhas, título duplicado "N alternativas", dois rótulos de filtro) consumia o espaço. Agora o painel sobe a 88%, o resumo tem 2 linhas, o rótulo duplicado só fica para leitor de tela (região viva), a ordenação perde o título visível no celular, e **tarifa e "No mapa" sobem para o topo do cartão**. Em 375×812 e 390×844 aparecem embarque, tarifa e a ação sem rolar; a rota segue visível no mapa. Teste de widget nas duas telas (falha com o painel a 56%).
+2. **Captura preta** (`stops-home` 1024×1366): refeita; `imgcheck.py` agora rejeita capturas indecodificáveis, uniformes e duplicadas antes de aceitá-las.
+3. **Onboarding PT** incluído (3 telas). Subtítulo do planejador em PT encurtado ("Ponto a ponto · funciona offline"), sem truncar a 375 px (claro e escuro).
+4. **ZIP portátil:** nomes internos com `/`; o gerador confere que nenhuma entrada tem `\\` e que todo PNG/miniatura do manifesto existe.
+5. **Duplicata** `plan-pick-mode` × `plan-freetap-origin` (768): eram o mesmo estado por falha de captura; recapturadas, agora diferentes.
+6. **Rodapé do fixture:** a rede fictícia declara `synthetic` e o rodapé mostra "Dados fictícios de QA · não é o cadastro oficial". Builds reais não têm o campo e mantêm o texto oficial. Nenhum dado da CMTC entrou no repositório.
+7. Capturas do layout anterior que não foram refeitas (alimentadora 390 e a recolhida com fonte 130%) seguem no pacote marcadas "layout anterior" no manifesto.
+
 ## B.4. Limitações da Rodada B
 
 - **Sem iOS/iPhone/iPad** (host Windows). Nenhuma imagem desta rodada é de iOS; a Rodada A tem as capturas iOS.
@@ -233,4 +243,4 @@ Campos Origem/Destino sem padding horizontal (corrigido). Subtítulo do planejad
 
 ## B.5. Validação (código)
 
-`dart format` sem alterações; `flutter analyze` sem problemas; `flutter test` 684 passaram, 3 ignorados; build web release limpo em `check-no-official-catalog.sh` e `check-bundle-secrets.sh`; controle positivo (arquivo canário) retorna 1. CI do commit `173a228`: Flutter CI verde.
+`dart format` sem alterações; `flutter analyze` sem problemas; `flutter test` 686 passaram, 3 ignorados; build web release limpo em `check-no-official-catalog.sh` e `check-bundle-secrets.sh`; controle positivo (arquivo canário) retorna 1. CI do commit `173a228`: Flutter CI verde.

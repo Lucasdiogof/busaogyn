@@ -465,90 +465,115 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
   /// as alternativas à vista no painel intermediário do celular.
   Widget _summaryCard(BuildContext context) {
     final tokens = context.tokens;
-    Widget line(IconData icon, String label, String value) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: tokens.accentText),
-          const SizedBox(width: Space.xs),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '$label: ',
-                    style: TextStyle(color: tokens.mutedText),
-                  ),
-                  TextSpan(
-                    text: value,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: tokens.strongText,
-                    ),
-                  ),
-                ],
+    Widget line(IconData icon, String label, String value) => Semantics(
+      label: '$label: $value',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: tokens.accentText),
+            const SizedBox(width: Space.xs),
+            Expanded(
+              child: Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: tokens.strongText,
+                ),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13.5),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
     return Semantics(
       container: true,
       child: Container(
         key: const ValueKey('planner-summary'),
-        padding: const EdgeInsets.fromLTRB(Space.sm, Space.xs, Space.xxs, 0),
+        padding: const EdgeInsets.fromLTRB(
+          Space.sm,
+          Space.xxs,
+          Space.xxs,
+          Space.xxs,
+        ),
         decoration: BoxDecoration(
           color: tokens.card,
           borderRadius: BorderRadius.circular(Radii.field),
           border: Border.all(color: tokens.hairline),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            line(
-              Icons.trip_origin_rounded,
-              l10n.plannerOrigin,
-              _endText(PlannerField.origin),
-            ),
-            line(
-              Icons.place_rounded,
-              l10n.plannerDestination,
-              _endText(PlannerField.destination),
-            ),
-            Wrap(
-              alignment: WrapAlignment.end,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
+        child: Builder(
+          builder: (context) {
+            final narrow =
+                MediaQuery.sizeOf(context).width < 360 ||
+                MediaQuery.textScalerOf(context).scale(10) > 12;
+            final actions = <Widget>[
+              IconButton(
+                key: const ValueKey('planner-swap'),
+                tooltip: l10n.plannerSwap,
+                onPressed: _c.swap,
+                icon: const Icon(Icons.swap_vert_rounded),
+              ),
+              if (_c.canSave && widget.onToggleSave != null)
                 IconButton(
-                  key: const ValueKey('planner-swap'),
-                  tooltip: l10n.plannerSwap,
-                  onPressed: _c.swap,
-                  icon: const Icon(Icons.swap_vert_rounded),
-                ),
-                if (_c.canSave && widget.onToggleSave != null)
-                  IconButton(
-                    key: const ValueKey('planner-save'),
-                    tooltip: widget.saved ? l10n.tripSaved : l10n.tripSave,
-                    onPressed: widget.onToggleSave,
-                    icon: Icon(
-                      widget.saved
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_add_outlined,
-                    ),
+                  key: const ValueKey('planner-save'),
+                  tooltip: widget.saved ? l10n.tripSaved : l10n.tripSave,
+                  onPressed: widget.onToggleSave,
+                  icon: Icon(
+                    widget.saved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_add_outlined,
                   ),
+                ),
+              if (MediaQuery.sizeOf(context).width < 600)
+                IconButton(
+                  key: const ValueKey('planner-edit'),
+                  tooltip: l10n.plannerEditSearch,
+                  onPressed: () => setState(() => _editing = true),
+                  icon: const Icon(Icons.edit_outlined),
+                )
+              else
                 TextButton.icon(
                   key: const ValueKey('planner-edit'),
                   onPressed: () => setState(() => _editing = true),
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   label: Text(l10n.plannerEditSearch),
                 ),
+            ];
+            final texts = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                line(
+                  Icons.trip_origin_rounded,
+                  l10n.plannerOrigin,
+                  _endText(PlannerField.origin),
+                ),
+                line(
+                  Icons.place_rounded,
+                  l10n.plannerDestination,
+                  _endText(PlannerField.destination),
+                ),
               ],
-            ),
-          ],
+            );
+            if (narrow) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  texts,
+                  Wrap(alignment: WrapAlignment.end, children: actions),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: texts),
+                ...actions,
+              ],
+            );
+          },
         ),
       ),
     );
@@ -874,18 +899,27 @@ class _TripPlannerPanelState extends State<TripPlannerPanel> {
     return [
       // Região viva: o leitor de tela anuncia quantas alternativas a busca
       // achou, sem mover o foco.
-      Semantics(
-        liveRegion: true,
-        child: SectionLabel(
-          icon: Icons.format_list_bulleted_rounded,
-          label: l10n.plannerResultsTitle(plan.options.length),
+      if (MediaQuery.sizeOf(context).width >= Breakpoints.panel) ...[
+        Semantics(
+          liveRegion: true,
+          child: SectionLabel(
+            icon: Icons.format_list_bulleted_rounded,
+            label: l10n.plannerResultsTitle(plan.options.length),
+          ),
         ),
-      ),
-      const SizedBox(height: Space.xs),
+        const SizedBox(height: Space.xs),
+      ] else
+        // O cabeçalho do painel já diz "N alternativas": aqui só anuncia.
+        Semantics(
+          liveRegion: true,
+          label: l10n.plannerResultsTitle(plan.options.length),
+          child: const SizedBox.shrink(),
+        ),
       if (plan.options.length > 1) ...[
         _ChoiceRow<PlanCriterion>(
           keyPrefix: 'planner-sort',
           title: l10n.plannerSortTitle,
+          showTitle: MediaQuery.sizeOf(context).width >= Breakpoints.panel,
           values: PlanCriterion.values,
           selected: _c.criterion,
           label: _criterionLabel,
@@ -1188,7 +1222,30 @@ class _OptionCard extends StatelessWidget {
                     style: TextStyle(fontSize: 12.5, color: tokens.softText),
                   ),
                 ),
-              const SizedBox(height: Space.xs),
+              const SizedBox(height: Space.xxs),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _FareLine(
+                      fare: fare,
+                      key: ValueKey('planner-fare-${option.key}'),
+                    ),
+                  ),
+                  TextButton.icon(
+                    key: ValueKey('planner-show-${option.key}'),
+                    onPressed: onSelect,
+                    icon: Icon(
+                      selected ? Icons.map_rounded : Icons.map_outlined,
+                      size: 18,
+                    ),
+                    label: Text(
+                      selected ? l10n.plannerOnMap : l10n.plannerShowOnMap,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.xxs),
               if (point != null && point!.accessM > 0)
                 _noteRow(
                   tokens,
@@ -1236,11 +1293,6 @@ class _OptionCard extends StatelessWidget {
                   Icons.info_outline_rounded,
                   l10n.plannerWalkFar,
                 ),
-              const SizedBox(height: Space.xxs),
-              _FareLine(
-                fare: fare,
-                key: ValueKey('planner-fare-${option.key}'),
-              ),
               if (option.cautions.isNotEmpty) ...[
                 const SizedBox(height: Space.xxs),
                 for (final c in option.cautions)
@@ -1249,20 +1301,6 @@ class _OptionCard extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: tokens.mutedText),
                   ),
               ],
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  key: ValueKey('planner-show-${option.key}'),
-                  onPressed: onSelect,
-                  icon: Icon(
-                    selected ? Icons.map_rounded : Icons.map_outlined,
-                    size: 18,
-                  ),
-                  label: Text(
-                    selected ? l10n.plannerOnMap : l10n.plannerShowOnMap,
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -1496,6 +1534,7 @@ class _ChoiceRow<T> extends StatelessWidget {
   const _ChoiceRow({
     required this.keyPrefix,
     required this.title,
+    this.showTitle = true,
     required this.values,
     required this.selected,
     required this.label,
@@ -1504,6 +1543,7 @@ class _ChoiceRow<T> extends StatelessWidget {
 
   final String keyPrefix;
   final String title;
+  final bool showTitle;
   final List<T> values;
   final T selected;
   final String Function(T) label;
@@ -1515,25 +1555,31 @@ class _ChoiceRow<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TextStyle(fontSize: 12, color: tokens.mutedText)),
-        const SizedBox(height: Space.xxs),
+        if (showTitle) ...[
+          Text(title, style: TextStyle(fontSize: 12, color: tokens.mutedText)),
+          const SizedBox(height: Space.xxs),
+        ],
         // Uma linha rolável: várias linhas de opções empurrariam os
         // resultados para fora do painel intermediário.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final v in values)
-                Padding(
-                  padding: const EdgeInsets.only(right: Space.xs),
-                  child: ChoiceChip(
-                    key: ValueKey('$keyPrefix-${(v as Enum).name}'),
-                    label: Text(label(v)),
-                    selected: v == selected,
-                    onSelected: (_) => onSelected(v),
+        Semantics(
+          container: !showTitle,
+          label: showTitle ? null : title,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final v in values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: Space.xs),
+                    child: ChoiceChip(
+                      key: ValueKey('$keyPrefix-${(v as Enum).name}'),
+                      label: Text(label(v)),
+                      selected: v == selected,
+                      onSelected: (_) => onSelected(v),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

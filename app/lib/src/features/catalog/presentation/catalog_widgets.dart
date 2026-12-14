@@ -45,7 +45,11 @@ class CatalogSourceNote extends StatelessWidget {
       child: Text.rich(
         TextSpan(
           children: [
-            TextSpan(text: l10n.catalogSourceNote(_reference(catalog))),
+            TextSpan(
+              text: catalog.version.synthetic
+                  ? l10n.catalogSourceNoteSynthetic(_reference(catalog))
+                  : l10n.catalogSourceNote(_reference(catalog)),
+            ),
             if (catalog.version.restricted)
               TextSpan(
                 text: ' · ${l10n.catalogDevBadge}',

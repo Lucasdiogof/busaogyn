@@ -267,6 +267,7 @@
   "catalogNoLinesListed": "Ninguna línea asociada a esta parada en el registro.",
   "catalogSeeArrivals": "Ver llegadas",
   "catalogSourceNote": "Registro oficial CMTC · referencia {reference} · disponible sin conexión",
+  "catalogSourceNoteSynthetic": "Datos ficticios de QA · no es el registro oficial · referencia {reference}",
   "catalogDevBadge": "Datos de desarrollo, no publicados",
   "catalogStation": "Estación sin dirección en el registro",
   "catalogStopTitle": "Parada {code}",

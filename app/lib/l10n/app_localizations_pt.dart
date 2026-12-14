@@ -1027,6 +1027,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String catalogSourceNoteSynthetic(String reference) {
+    return 'Dados fictícios de QA · não é o cadastro oficial · referência $reference';
+  }
+
+  @override
   String get catalogDevBadge => 'Dados de desenvolvimento, não publicados';
 
   @override
@@ -1622,8 +1627,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plannerClear => 'Limpar';
 
   @override
-  String get plannerHeaderSubtitle =>
-      'De ponto a ponto · funciona sem internet';
+  String get plannerHeaderSubtitle => 'Ponto a ponto · funciona offline';
 
   @override
   String get sheetSummaryStops => 'Pontos e chegadas';

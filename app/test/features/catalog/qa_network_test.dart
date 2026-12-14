@@ -1,3 +1,4 @@
+import 'package:busaogyn/src/features/catalog/domain/transit_catalog.dart';
 import 'package:busaogyn/src/features/catalog/domain/trip_planner.dart';
 import 'package:busaogyn/src/features/fares/domain/fare_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,18 @@ void main() {
     for (final o in planner.plan(qaStop(from), qaStop(to)).options)
       [for (final l in o.legs) l.shape.lineId],
   ];
+
+  test('a rede de QA se declara fictícia; o catálogo real não', () {
+    expect(catalog.version.synthetic, isTrue);
+    expect(catalog.version.source, contains('não é dado da CMTC'));
+    const real = CatalogVersion(
+      id: 'x',
+      source: 'CMTC',
+      licenseStatus: 'pendente',
+      restricted: true,
+    );
+    expect(real.synthetic, isFalse);
+  });
 
   test('direta: duas linhas diretas de A a E', () {
     expect(

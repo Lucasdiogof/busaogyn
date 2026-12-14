@@ -47,6 +47,7 @@ TransitCatalog decodeCatalog(String json) {
       licenseStatus: _str(version['licenseStatus']) ?? 'pendente',
       // Na dúvida, restrito.
       restricted: version['restricted'] != false,
+      synthetic: version['synthetic'] == true,
       generatedAt: DateTime.tryParse(_str(version['generatedAt']) ?? ''),
       linesReference: refs is Map ? _str(refs['lines']) : null,
       shapeToleranceM: version['shapeToleranceM'] is num
