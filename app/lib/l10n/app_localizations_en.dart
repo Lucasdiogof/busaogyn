@@ -1837,11 +1837,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get onboardingTitle1 => 'Your bus, in real time';
+  String get onboardingExample => 'Illustrative example';
+
+  @override
+  String get onboardingTitle1 => 'Your bus in real time';
 
   @override
   String get onboardingBody1 =>
-      'Check the next arrivals at a stop and follow the bus on the map as it gets closer.';
+      'See the next arrivals at a stop and follow the bus on the map.';
 
   @override
   String get onboardingTitle2 => 'Find your way';
@@ -1852,10 +1855,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody2Planner =>
-      'Say where you are and where you\'re going. BusãoGyn shows the possible trips, with transfers and connections.';
+      'Choose where you are and where you\'re going. Compare bus options, with transfers and connections.';
 
   @override
-  String get onboardingTitle3 => 'Your city, your routes';
+  String get onboardingTitle3 => 'Your routine, simpler';
 
   @override
   String get onboardingBody3 =>
@@ -1863,7 +1866,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody3Catalog =>
-      'Find stops near you and save favorites to get back to them with one tap. Your location is only used when you ask.';
+      'Save favorites and find stops near you. Your location is only used when you ask.';
 
   @override
   String get settingsOnboarding => 'Replay introduction';

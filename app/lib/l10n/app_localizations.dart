@@ -2929,16 +2929,22 @@ abstract class AppLocalizations {
   /// **'Página {current} de {total}'**
   String onboardingPageOf(int current, int total);
 
+  /// No description provided for @onboardingExample.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exemplo ilustrativo'**
+  String get onboardingExample;
+
   /// No description provided for @onboardingTitle1.
   ///
   /// In pt, this message translates to:
-  /// **'Seu ônibus, em tempo real'**
+  /// **'Seu ônibus em tempo real'**
   String get onboardingTitle1;
 
   /// No description provided for @onboardingBody1.
   ///
   /// In pt, this message translates to:
-  /// **'Consulte as próximas chegadas de um ponto e acompanhe o ônibus no mapa enquanto ele se aproxima.'**
+  /// **'Veja as próximas chegadas de um ponto e acompanhe o ônibus no mapa.'**
   String get onboardingBody1;
 
   /// No description provided for @onboardingTitle2.
@@ -2950,19 +2956,19 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody2.
   ///
   /// In pt, this message translates to:
-  /// **'Busque pontos e veja quais linhas passam por eles, com o trajeto de cada uma no mapa.'**
+  /// **'Busque pontos e veja as linhas que passam por eles, com o trajeto de cada uma no mapa.'**
   String get onboardingBody2;
 
   /// No description provided for @onboardingBody2Planner.
   ///
   /// In pt, this message translates to:
-  /// **'Diga de onde você sai e para onde vai. O BusãoGyn mostra os trajetos possíveis, com baldeações e integrações.'**
+  /// **'Escolha onde está e para onde vai. Compare as alternativas de ônibus, com baldeações e integrações.'**
   String get onboardingBody2Planner;
 
   /// No description provided for @onboardingTitle3.
   ///
   /// In pt, this message translates to:
-  /// **'Sua cidade, seus caminhos'**
+  /// **'Sua rotina mais fácil'**
   String get onboardingTitle3;
 
   /// No description provided for @onboardingBody3.
@@ -2974,7 +2980,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody3Catalog.
   ///
   /// In pt, this message translates to:
-  /// **'Encontre pontos perto de você e salve favoritos para voltar a eles com um toque. A localização só é usada quando você pedir.'**
+  /// **'Salve favoritos e encontre pontos perto de você. A localização só é usada quando você pedir.'**
   String get onboardingBody3Catalog;
 
   /// No description provided for @settingsOnboarding.

@@ -96,7 +96,7 @@ void main() {
 
   testWidgets('primeira abertura: 3 telas, Próximo e Voltar', (tester) async {
     await _pump(tester, store: MemoryOnboardingStore());
-    expect(find.text('Seu ônibus, em tempo real'), findsOneWidget);
+    expect(find.text('Seu ônibus em tempo real'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('onboarding-back')).hitTestable(),
       findsNothing,
@@ -110,11 +110,11 @@ void main() {
     expect(find.textContaining('Busque pontos'), findsOneWidget);
 
     await _tapKey(tester, 'onboarding-back');
-    expect(find.text('Seu ônibus, em tempo real'), findsOneWidget);
+    expect(find.text('Seu ônibus em tempo real'), findsOneWidget);
 
     await _tapKey(tester, 'onboarding-next');
     await _tapKey(tester, 'onboarding-next');
-    expect(find.text('Sua cidade, seus caminhos'), findsOneWidget);
+    expect(find.text('Sua rotina mais fácil'), findsOneWidget);
     expect(find.text('Começar'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('onboarding-skip')).hitTestable(),
@@ -176,8 +176,8 @@ void main() {
   });
 
   for (final (locale, title, next) in [
-    (const Locale('en'), 'Your bus, in real time', 'Next'),
-    (const Locale('es'), 'Tu autobús, en tiempo real', 'Siguiente'),
+    (const Locale('en'), 'Your bus in real time', 'Next'),
+    (const Locale('es'), 'Tu autobús en tiempo real', 'Siguiente'),
   ]) {
     testWidgets('idioma ${locale.languageCode}', (tester) async {
       await _pump(tester, store: MemoryOnboardingStore(), locale: locale);

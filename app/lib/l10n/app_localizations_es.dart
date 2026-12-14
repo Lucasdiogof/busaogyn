@@ -1844,11 +1844,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get onboardingTitle1 => 'Tu autobús, en tiempo real';
+  String get onboardingExample => 'Ejemplo ilustrativo';
+
+  @override
+  String get onboardingTitle1 => 'Tu autobús en tiempo real';
 
   @override
   String get onboardingBody1 =>
-      'Consulta las próximas llegadas de una parada y sigue el autobús en el mapa mientras se acerca.';
+      'Mira las próximas llegadas de una parada y sigue el autobús en el mapa.';
 
   @override
   String get onboardingTitle2 => 'Descubre cómo llegar';
@@ -1859,10 +1862,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingBody2Planner =>
-      'Indica dónde estás y adónde vas. BusãoGyn muestra los viajes posibles, con transbordos e integraciones.';
+      'Elige dónde estás y adónde vas. Compara las opciones de autobús, con transbordos e integraciones.';
 
   @override
-  String get onboardingTitle3 => 'Tu ciudad, tus caminos';
+  String get onboardingTitle3 => 'Tu rutina, más fácil';
 
   @override
   String get onboardingBody3 =>
@@ -1870,7 +1873,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingBody3Catalog =>
-      'Encuentra paradas cerca de ti y guarda favoritas para volver a ellas con un toque. La ubicación solo se usa cuando tú lo pides.';
+      'Guarda favoritas y encuentra paradas cerca de ti. La ubicación solo se usa cuando tú lo pides.';
 
   @override
   String get settingsOnboarding => 'Ver la presentación de nuevo';

@@ -50,6 +50,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final last = _index == _count - 1;
+    // O planejador só existe onde há catálogo.
+    final planner = widget.planner || context.catalog != null;
     final titles = [
       l10n.onboardingTitle1,
       l10n.onboardingTitle2,
@@ -57,7 +59,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     ];
     final bodies = [
       l10n.onboardingBody1,
-      widget.planner ? l10n.onboardingBody2Planner : l10n.onboardingBody2,
+      planner ? l10n.onboardingBody2Planner : l10n.onboardingBody2,
       context.catalog != null
           ? l10n.onboardingBody3Catalog
           : l10n.onboardingBody3,
@@ -110,6 +112,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     onPageChanged: (i) => setState(() => _index = i),
                     itemBuilder: (context, i) => _Slide(
                       art: OnboardingArt.values[i],
+                      planner: planner,
+                      catalog: context.catalog != null,
                       title: titles[i],
                       body: bodies[i],
                     ),
@@ -197,9 +201,17 @@ class _Label extends StatelessWidget {
 }
 
 class _Slide extends StatelessWidget {
-  const _Slide({required this.art, required this.title, required this.body});
+  const _Slide({
+    required this.art,
+    required this.planner,
+    required this.catalog,
+    required this.title,
+    required this.body,
+  });
 
   final OnboardingArt art;
+  final bool planner;
+  final bool catalog;
   final String title;
   final String body;
 
@@ -212,27 +224,32 @@ class _Slide extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: box.maxHeight),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
+              const SizedBox(height: Space.md),
+              OnboardingStage(
+                art: art,
+                planner: planner,
+                catalog: catalog,
+                height: (box.maxHeight * 0.6).clamp(240.0, 400.0),
+              ),
+              const SizedBox(height: Space.xs),
               ExcludeSemantics(
-                child: SizedBox(
-                  height: 220,
-                  width: double.infinity,
-                  child: CustomPaint(
-                    painter: OnboardingArtPainter(art, tokens),
-                  ),
+                child: Text(
+                  l10n.onboardingExample,
+                  style: TextStyle(fontSize: 11, color: tokens.mutedText),
                 ),
               ),
-              const SizedBox(height: Space.xl),
+              const SizedBox(height: Space.lg),
               Semantics(
                 header: true,
                 child: Text(
                   title,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 28,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: -0.4,
+                    letterSpacing: -0.6,
                     height: 1.15,
                     color: tokens.strongText,
                   ),
