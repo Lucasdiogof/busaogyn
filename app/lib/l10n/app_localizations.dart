@@ -2929,6 +2929,18 @@ abstract class AppLocalizations {
   /// **'Página {current} de {total}'**
   String onboardingPageOf(int current, int total);
 
+  /// No description provided for @onboardingStopA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Praça Central'**
+  String get onboardingStopA;
+
+  /// No description provided for @onboardingStopB.
+  ///
+  /// In pt, this message translates to:
+  /// **'Terminal Norte'**
+  String get onboardingStopB;
+
   /// No description provided for @onboardingExample.
   ///
   /// In pt, this message translates to:

@@ -270,9 +270,15 @@ class _MapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final w = s.width, h = s.height;
+    final dark = t.background.computeLuminance() < 0.2;
+    // No escuro: quadras âmbar fundo, ruas cinza-quente claras e parques
+    // verdes mais vivos, para a malha não afundar no preto.
     canvas.drawRect(
       Offset.zero & s,
-      Paint()..color = Color.lerp(t.background, t.accentSoft, 0.34)!,
+      Paint()
+        ..color = dark
+            ? Color.lerp(t.background, t.accentSoft, 0.85)!
+            : Color.lerp(t.background, t.accentSoft, 0.34)!,
     );
     for (final r in layout.parks) {
       canvas.drawRRect(
@@ -283,8 +289,8 @@ class _MapPainter extends CustomPainter {
         Paint()..color = t.realtimeContainer.withValues(alpha: 0.85),
       );
     }
-    final dark = t.background.computeLuminance() < 0.2;
-    final streetFill = dark ? Color.lerp(t.card, t.strongText, 0.1)! : t.card;
+    final streetFill = dark ? Color.lerp(t.card, t.strongText, 0.2)! : t.card;
+    final casing = dark ? t.background : t.hairline;
     // Ruas: contorno primeiro, miolo depois, para os cruzamentos se fundirem.
     final street = <(Offset, Offset, double)>[
       if (layout.diagonal case final d?)
@@ -306,7 +312,7 @@ class _MapPainter extends CustomPainter {
         a,
         b,
         Paint()
-          ..color = t.hairline
+          ..color = casing
           ..strokeWidth = width + 2.4,
       );
     }
@@ -720,13 +726,35 @@ class _SavedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    Widget bar(double w) => Container(
-      width: w,
-      height: 9,
-      decoration: BoxDecoration(
-        color: t.hairline,
-        borderRadius: BorderRadius.circular(Radii.pill),
-      ),
+    Widget row(String name, List<String> lines) => Row(
+      children: [
+        Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: t.accentSoft,
+          ),
+          child: Icon(Icons.star_rounded, size: 18, color: t.accentText),
+        ),
+        const SizedBox(width: Space.sm),
+        Expanded(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: t.strongText,
+            ),
+          ),
+        ),
+        for (final id in lines) ...[
+          const SizedBox(width: 6),
+          RoutePlate(id, dense: true),
+        ],
+      ],
     );
     return Container(
       padding: const EdgeInsets.all(Space.sm),
@@ -744,29 +772,9 @@ class _SavedCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Space.xs),
-          Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: t.accentSoft,
-                ),
-                child: Icon(Icons.star_rounded, size: 20, color: t.accentText),
-              ),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [bar(96), const SizedBox(height: 6), bar(60)],
-                ),
-              ),
-              const RoutePlate('011', dense: true),
-              const SizedBox(width: 6),
-              const RoutePlate('044', dense: true),
-            ],
-          ),
+          row(l10n.onboardingStopA, const ['011', '044']),
+          const SizedBox(height: Space.xs),
+          row(l10n.onboardingStopB, const ['033']),
         ],
       ),
     );

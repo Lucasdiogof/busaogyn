@@ -1844,6 +1844,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get onboardingStopA => 'Plaza Central';
+
+  @override
+  String get onboardingStopB => 'Terminal Norte';
+
+  @override
   String get onboardingExample => 'Ejemplo ilustrativo';
 
   @override

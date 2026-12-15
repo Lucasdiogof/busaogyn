@@ -231,7 +231,13 @@ class _Slide extends StatelessWidget {
                 art: art,
                 planner: planner,
                 catalog: catalog,
-                height: (box.maxHeight * 0.6).clamp(240.0, 400.0),
+                // Fonte ampliada: o texto ocupa mais, então o palco cede espaço.
+                height:
+                    (box.maxHeight *
+                            (MediaQuery.textScalerOf(context).scale(10) > 11
+                                ? 0.46
+                                : 0.68))
+                        .clamp(200.0, 440.0),
               ),
               const SizedBox(height: Space.xs),
               ExcludeSemantics(
@@ -243,9 +249,8 @@ class _Slide extends StatelessWidget {
               const SizedBox(height: Space.lg),
               Semantics(
                 header: true,
-                child: Text(
+                child: _BalancedTitle(
                   title,
-                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
@@ -271,4 +276,48 @@ class _Slide extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Título centralizado que, ao quebrar, reparte as linhas por igual (sem
+/// "órfã" de uma palavra) em vez de encolher a fonte.
+class _BalancedTitle extends StatelessWidget {
+  const _BalancedTitle(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final scaler = MediaQuery.textScalerOf(context);
+      final full = DefaultTextStyle.of(context).style.merge(style);
+      int lines(double w) {
+        final p = TextPainter(
+          text: TextSpan(text: text, style: full),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+        )..layout(maxWidth: w);
+        return p.computeLineMetrics().length;
+      }
+
+      final n = lines(box.maxWidth);
+      var lo = box.maxWidth / n, hi = box.maxWidth;
+      if (n > 1) {
+        for (var i = 0; i < 12; i++) {
+          final mid = (lo + hi) / 2;
+          if (lines(mid) > n) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+      }
+      return Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: n > 1 ? hi + 1 : box.maxWidth),
+          child: Text(text, textAlign: TextAlign.center, style: style),
+        ),
+      );
+    },
+  );
 }

@@ -551,6 +551,8 @@
       }
     }
   },
+  "onboardingStopA": "Plaza Central",
+  "onboardingStopB": "Terminal Norte",
   "onboardingExample": "Ejemplo ilustrativo",
   "onboardingTitle1": "Tu autobús en tiempo real",
   "onboardingBody1": "Mira las próximas llegadas de una parada y sigue el autobús en el mapa.",

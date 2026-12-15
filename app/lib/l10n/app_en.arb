@@ -551,6 +551,8 @@
       }
     }
   },
+  "onboardingStopA": "Central Square",
+  "onboardingStopB": "North Terminal",
   "onboardingExample": "Illustrative example",
   "onboardingTitle1": "Your bus in real time",
   "onboardingBody1": "See the next arrivals at a stop and follow the bus on the map.",
